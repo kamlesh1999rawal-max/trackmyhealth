@@ -111,6 +111,47 @@ footer{padding:32px 5%;border-top:1px solid var(--border);display:flex;align-ite
 .modal-btn-outline:hover{border-color:var(--accent);color:var(--t1);}
 .calc-box{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:10px;padding:12px;margin-top:12px;font-size:12px;color:var(--t2);}
 .calc-box.done{color:var(--green);}
+/* ===== How it works: button + page-by-page guide ===== */
+.nav-actions{display:flex;align-items:center;gap:10px;}
+.nav-how{background:transparent;color:var(--t1);border:1px solid rgba(212,175,95,.35);border-radius:8px;padding:8px 18px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;white-space:nowrap;}
+.nav-how:hover{border-color:#d4af5f;color:#f3d48a;transform:translateY(-1px);}
+.nav-how:focus-visible,.nav-cta:focus-visible,.hero-btn:focus-visible,.hero-btn2:focus-visible,.g-tab:focus-visible,.g-next:focus-visible{outline:2px solid #d4af5f;outline-offset:2px;}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.hero-btn2{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);color:var(--t1);border:1px solid rgba(212,175,95,.35);border-radius:12px;padding:16px 30px;font-size:16px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;}
+.hero-btn2:hover{border-color:#d4af5f;color:#f3d48a;transform:translateY(-2px);}
+.guide-section{padding:80px 5%;scroll-margin-top:64px;}
+.guide{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;max-width:1100px;margin:0 auto;}
+.g-tabs{display:flex;flex-direction:column;gap:6px;}
+.g-tab{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;padding:11px 14px;color:var(--t2);font:500 14px 'Inter',sans-serif;cursor:pointer;transition:all .2s;min-height:44px;}
+.g-tab:hover{color:var(--t1);background:rgba(255,255,255,.03);}
+.g-tab.on{color:var(--t1);background:var(--card);border-color:rgba(212,175,95,.3);}
+.g-tab .n{font-size:11px;color:var(--t2);margin-left:auto;}
+.g-panel{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:30px;min-height:420px;box-shadow:0 10px 30px rgba(0,0,0,.35);}
+.g-head{display:flex;align-items:center;gap:14px;margin-bottom:10px;}
+.g-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none;}
+.g-title{font-size:24px;font-weight:800;letter-spacing:-.5px;}
+.g-count{font-size:12px;color:var(--t2);}
+.g-desc{color:var(--t2);font-size:15px;line-height:1.6;margin:4px 0 22px;max-width:640px;}
+.g-steps{list-style:none;counter-reset:s;display:grid;gap:12px;margin-bottom:20px;}
+.g-steps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start;font-size:15px;line-height:1.55;}
+.g-steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#a855f7);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.g-steps b{color:#f3d48a;font-weight:600;}
+.g-tip{background:rgba(212,175,95,.07);border:1px solid rgba(212,175,95,.2);border-radius:12px;padding:12px 16px;font-size:14px;color:var(--t1);line-height:1.55;margin-bottom:22px;}
+.g-foot{display:flex;gap:10px;flex-wrap:wrap;}
+.g-open{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#fff;text-decoration:none;border-radius:10px;padding:11px 20px;font-weight:600;font-size:14px;min-height:44px;}
+.g-next{background:transparent;border:1px solid var(--border);color:var(--t1);border-radius:10px;padding:11px 18px;font:600 14px 'Inter',sans-serif;cursor:pointer;min-height:44px;}
+.g-next:hover{border-color:rgba(212,175,95,.4);}
+@media(max-width:800px){
+  .guide{grid-template-columns:1fr;}
+  .g-tabs{flex-direction:row;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity;}
+  .g-tab{width:auto;flex:none;scroll-snap-align:start;}.g-tab .n{display:none;}
+  .g-panel{padding:22px;min-height:0;}
+}
+.nav-cta{white-space:nowrap;}
+@media(max-width:520px){.nav-how{padding:8px 12px;font-size:13px;}.nav-cta{padding:9px 14px;font-size:13px;}.nav-logo{font-size:16px;}}
+@media(max-width:430px){.nav-logo{font-size:0;gap:0;}.nav-inner{gap:8px;}}
+@media(prefers-reduced-motion:reduce){.nav-how,.hero-btn2,.g-tab{transition:none;}}
+
 @media(max-width:700px){.nav-links{display:none;}.mock-grid{grid-template-columns:repeat(2,1fr);}.features-grid{grid-template-columns:1fr;}.steps{grid-template-columns:1fr;}.modal-form-grid{grid-template-columns:1fr;}.goal-grid{grid-template-columns:1fr 1fr;}}
 </style>
 <style id="premium-theme">
@@ -142,10 +183,11 @@ body{
     </a>
     <div class="nav-links">
       <a href="#features">Features</a>
-      <a href="#how">How it works</a>
+      <a href="#how">Getting started</a>
+<a href="#guide">Guide</a>
       <a href="#privacy">Privacy</a>
     </div>
-    <button class="nav-cta" id="nav-start-btn">Start Free →</button>
+    <div class="nav-actions"><button class="nav-how" id="nav-how-btn">How it works</button><button class="nav-cta" id="nav-start-btn">Start Free →</button></div>
   </div>
 </nav>
 
@@ -154,7 +196,7 @@ body{
   <div class="hero-badge">🏆 Your Personal Fitness Tracker</div>
   <h1 class="hero-title">Build Your<br/><span>Best Physique</span></h1>
   <p class="hero-sub">Track workouts, nutrition, recovery and progress all in one place. 100% free, 100% private — your data never leaves your device.</p>
-  <button class="hero-btn" id="hero-start-btn">🚀 Get Started Free</button>
+  <div class="hero-btns"><button class="hero-btn" id="hero-start-btn">🚀 Get Started Free</button><button class="hero-btn2" id="hero-how-btn">📖 See how it works</button></div>
   <div class="hero-sub-text">No account needed · <span>100% free</span> · Works offline</div>
   <div class="preview-wrap">
     <div class="preview-glow"></div>
@@ -284,6 +326,17 @@ body{
       <div class="step-title">See Your Progress</div>
       <div class="step-desc">Watch your dashboard come alive with real data. Charts, streaks, PRs and insights update automatically.</div>
     </div>
+  </div>
+</section>
+
+<!-- PAGE-BY-PAGE GUIDE -->
+<section class="guide-section" id="guide">
+  <div class="section-badge">Page by page</div>
+  <h2 class="section-title">How each page works</h2>
+  <p class="section-sub">A quick walk through every part of TrackMyHealth, from the Workout Tracker to Settings.</p>
+  <div class="guide">
+    <div class="g-tabs" id="g-tabs" role="tablist" aria-label="Pages"></div>
+    <div class="g-panel" id="g-panel" role="tabpanel" aria-live="polite"></div>
   </div>
 </section>
 
@@ -517,6 +570,127 @@ document.getElementById('modal').addEventListener('click',e=>{
   if(e.target===document.getElementById('modal'))
     document.getElementById('modal').classList.remove('open');
 });
+
+// ===== Page-by-page guide =====
+{
+  const G=[
+    {icon:'🏋️',bg:'rgba(108,99,255,.15)',name:'Workout Tracker',href:'workout-tracker.html',
+     desc:'Log every training session: exercises, sets, reps and weight, one workout day at a time.',
+     steps:['Pick a day at the top, or press <b>+ Add New Day</b> to start a new workout.',
+            'Set the <b>Workout date</b> with the date picker so the calendar shows the right day.',
+            'Use a <b>Quick Template</b> (Push, Pull, Leg Day…) or add your own exercises.',
+            'Type the reps and kg for each set. Press <b>+ Add Set</b> for more sets.',
+            'Tick <b>Done</b> as you finish each set, then press <b>💾 Save All</b>.'],
+     tip:'Rename a day with ✏️ and add notes with 📝 Notes. Today\'s Summary shows your total sets and volume.'},
+    {icon:'🥗',bg:'rgba(16,185,129,.15)',name:'Nutrition Tracker',href:'nutrition-tracker.html',
+     desc:'Log what you eat and see calories, protein, carbs, fat and fiber against your daily targets.',
+     steps:['Type a food in <b>🔍 Search Food</b> and choose it from the results.',
+            'Set the grams or servings, then press <b>+ Add to Log</b>.',
+            'Can\'t find it? Use <b>✏️ Add Food Manually</b> and enter the numbers yourself.',
+            'Watch the bars fill up towards your calorie and protein targets.',
+            'Press <b>💾 Save Day</b>. Use <b>+ Add Day</b> to start the next day.'],
+     tip:'Your targets come from your profile. Change them in Settings → Nutrition Goals, or use ⚡ Calculate for Me.'},
+    {icon:'📊',bg:'rgba(59,130,246,.15)',name:'Smart Dashboard',href:'muscle-dashboard.html',
+     desc:'Everything you log, together on one screen. There is nothing to fill in here: it updates by itself.',
+     steps:['See your latest <b>weight</b>, today\'s <b>calories</b> and <b>protein</b>, last night\'s <b>sleep</b> and your <b>recovery score</b>.',
+            'Follow your strength on the <b>Strength Progress</b> chart.',
+            'Check the macro ring, body measurements and recent workouts.',
+            'Read <b>Coach Insights</b> for tips based on your own data.',
+            'Click <b>View ›</b> on any card to jump to that page.'],
+     tip:'If a box shows “—”, that page has no data yet. The box tells you where to log it.'},
+    {icon:'📈',bg:'rgba(108,99,255,.15)',name:'Strength Progress',href:'strength-progress.html',
+     desc:'Reads your Workout Tracker automatically to show how much stronger you are getting.',
+     steps:['Log a few workouts in the Workout Tracker first.',
+            'Choose an exercise from <b>📋 All Exercises</b>.',
+            'Switch the chart between <b>Max Weight</b>, <b>Best Reps</b> and <b>Volume</b>.',
+            'See your best lifts in <b>🏆 Personal Records</b>.',
+            'Check <b>💪 Volume by Muscle Group</b> to spot muscles you train less.'],
+     tip:'Use the same exercise names each time (for example “Bench Press”) so your history joins up.'},
+    {icon:'🔄',bg:'rgba(59,130,246,.15)',name:'Recovery Tracker',href:'recovery-tracker.html',
+     desc:'Rate how well your body is recovering and get a daily score out of 10.',
+     steps:['Choose the day type: <b>🏋️ Training</b>, <b>😴 Rest Day</b>, <b>🚶 Active Recovery</b> or <b>🔅 Deload</b>.',
+            'Move the sliders for sleep hours, sleep quality, energy, stress and water.',
+            'Tap any sore muscles and set how sore they are.',
+            'Press <b>💾 Save Entry</b> to get your recovery score.',
+            'Use the ← → arrows to log another day and see <b>📅 History</b>.'],
+     tip:'8–10 means fully recovered: a good day to push hard. Under 6 means take it easier.'},
+    {icon:'📏',bg:'rgba(245,158,11,.15)',name:'Body Measurements',href:'body-measurements.html',
+     desc:'Track your weight, body fat and body sizes over time, with a BMI calculator.',
+     steps:['Press <b>+ Log Measurement</b>.',
+            'Fill in what you have: weight, body fat %, chest, waist, hips, arms, thighs and more.',
+            'Press <b>💾 Save Entry</b>. Each date gets its own entry.',
+            'Press <b>🎯 Set Goals</b> to add target weight, waist, body fat or arms.',
+            'Open <b>📈 Progress Charts</b> to see each measurement change over time.'],
+     tip:'Measure at the same time of day, ideally in the morning, so the numbers are easy to compare.'},
+    {icon:'📸',bg:'rgba(239,68,68,.15)',name:'Progress Photos',href:'progress-photos.html',
+     desc:'Save progress photos and compare before and after.',
+     steps:['Press <b>📤 Upload New Photo</b> and <b>Select Photo</b>.',
+            'Choose the pose: <b>Front</b>, <b>Side</b>, <b>Back</b> or <b>Flexing</b>.',
+            'Add the date, plus your weight and notes if you like.',
+            'Press <b>💾 Save Photo</b>.',
+            'Use <b>⚖️ Before &amp; After Compare</b> to put two photos side by side.'],
+     tip:'Photos stay on your own device only. Use the same spot and lighting each week.'},
+    {icon:'🎯',bg:'rgba(16,185,129,.15)',name:'Goals',href:'goals.html',
+     desc:'Set goals with a target and a deadline, and watch the progress bar fill.',
+     steps:['Press <b>+ Add Goal</b>.',
+            'Give it a name and pick a category: <b>💪 Fitness</b>, <b>🥗 Nutrition</b>, <b>🏋️ Workout</b> or <b>🌟 Lifestyle</b>.',
+            'Enter your current value, target value, unit and target date.',
+            'Press <b>Save Goal</b>.',
+            'Update your progress with ✏️. Finished goals move to <b>✅ Completed Goals</b>.'],
+     tip:'Small goals with a clear date (for example “Bench 100 kg by March”) are easier to keep.'},
+    {icon:'📅',bg:'rgba(245,158,11,.15)',name:'Calendar',href:'calendar.html',
+     desc:'See your workouts, meals and recovery logs on a monthly calendar.',
+     steps:['Open the month to see which days you trained, ate and recovered.',
+            'Click any day to see its details.',
+            'Press <b>+ Add Event</b> to add your own events, like a competition or a check-in.',
+            'Check <b>📌 Upcoming Events &amp; Deadlines</b>, including goal dates.',
+            'Use the <b>🔥 Activity Heatmap</b> to see how consistent your last 60 days were.'],
+     tip:'Press Today to jump back to the current month.'},
+    {icon:'⭐',bg:'rgba(212,175,95,.15)',name:'Reviews',href:'reviews.html',
+     desc:'Rate TrackMyHealth and read what others think.',
+     steps:['Choose a star rating under <b>Rate this website</b>.',
+            'Enter your name and write your review.',
+            'Submit it to add it to the list.',
+            'Sort reviews by <b>Newest</b> or <b>Top rated</b>.'],
+     tip:'Reviews are saved in your own browser, like the rest of your data.'},
+    {icon:'⚙️',bg:'rgba(123,138,184,.15)',name:'Settings',href:'settings.html',
+     desc:'Your profile, targets, units and backups.',
+     steps:['Update your name, age, height, weight and goal in <b>👤 Profile Information</b>.',
+            'Press <b>⚡ Calculate for Me</b> to set your daily calories and macros automatically.',
+            'Set workouts per week and rest days in <b>🏋️ Workout Goals</b>.',
+            'Choose kg or lbs, and cm or inches, then press <b>💾 Save Units</b>.',
+            'Press <b>💾 Export Data</b> now and then to keep a backup file.'],
+     tip:'⚠️ 💥 Reset All deletes everything you have logged. Export your data first.'},
+  ];
+  const tabs=document.getElementById('g-tabs'),panel=document.getElementById('g-panel');
+  let cur=0;
+  tabs.innerHTML=G.map((g,i)=>`<button class="g-tab" role="tab" id="gt-${i}" data-i="${i}">${g.icon} ${g.name}<span class="n">${i+1}</span></button>`).join('');
+  function show(i,focus){
+    cur=(i+G.length)%G.length;const g=G[cur];
+    tabs.querySelectorAll('.g-tab').forEach((t,j)=>{t.classList.toggle('on',j===cur);t.setAttribute('aria-selected',j===cur);t.tabIndex=j===cur?0:-1;});
+    const nx=G[(cur+1)%G.length];
+    panel.innerHTML=`<div class="g-head"><div class="g-icon" style="background:${g.bg}">${g.icon}</div>
+      <div><div class="g-title">${g.name}</div><div class="g-count">Page ${cur+1} of ${G.length}</div></div></div>
+      <p class="g-desc">${g.desc}</p>
+      <ol class="g-steps">${g.steps.map(s=>`<li><span>${s}</span></li>`).join('')}</ol>
+      <div class="g-tip">💡 ${g.tip}</div>
+      <div class="g-foot"><a class="g-open" href="${g.href}">Open ${g.name} →</a>
+      <button class="g-next" id="g-next">Next: ${nx.icon} ${nx.name} ›</button></div>`;
+    document.getElementById('g-next').addEventListener('click',()=>{show(cur+1,true);document.getElementById('guide').scrollIntoView({behavior:'smooth'});});
+    const t=document.getElementById('gt-'+cur);
+    if(focus)t.focus({preventScroll:true});
+    if(tabs.scrollWidth>tabs.clientWidth)tabs.scrollTo({left:t.offsetLeft-tabs.offsetLeft-12,behavior:'smooth'});
+  }
+  tabs.addEventListener('click',e=>{const b=e.target.closest('.g-tab');if(b)show(+b.dataset.i);});
+  tabs.addEventListener('keydown',e=>{
+    if(['ArrowDown','ArrowRight'].includes(e.key)){e.preventDefault();show(cur+1,true);}
+    if(['ArrowUp','ArrowLeft'].includes(e.key)){e.preventDefault();show(cur-1,true);}
+  });
+  show(0);
+  const goGuide=()=>{document.getElementById('guide').scrollIntoView({behavior:'smooth'});};
+  document.getElementById('nav-how-btn').addEventListener('click',goGuide);
+  document.getElementById('hero-how-btn').addEventListener('click',goGuide);
+}
 </script>
 </body>
 </html>
