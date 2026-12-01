@@ -52,6 +52,9 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 .day-header{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;}
 .day-header-left .day-title{font-size:20px;font-weight:700;}
 .day-header-left .day-date{font-size:13px;color:var(--t2);margin-top:3px;}
+.day-date-wrap{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:var(--t2);}
+.day-date-inp{background:var(--card2);border:1px solid var(--border);border-radius:7px;color:var(--t1);font-size:13px;padding:4px 8px;font-family:'Inter',sans-serif;color-scheme:dark;cursor:pointer;}
+.day-date-inp:focus{outline:none;border-color:var(--accent);}
 .day-header-right{display:flex;gap:8px;align-items:center;}
 .split-badge{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#fff;font-size:12px;font-weight:600;padding:5px 12px;border-radius:20px;}
 .split-rename-btn{background:rgba(255,255,255,.2);border:none;border-radius:50%;width:18px;height:18px;color:#fff;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;}
@@ -206,15 +209,15 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 <script>
 const KEY='mt_wt_v5';
 function load(){
-  try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r);}catch(e){}
+  try{const r=localStorage.getItem(KEY);if(r){const st=JSON.parse(r);migrateDates(st);return st;}}catch(e){}
   return{activeDay:0,days:[
-    {id:'d1',name:'Push Day',date:fmtDate(new Date()),notes:'',exercises:[
+    {id:'d1',name:'Push Day',iso:isoOf(new Date()),date:fmtDate(new Date()),notes:'',exercises:[
       {name:'Bench Press',muscle:'Chest',sets:[{reps:8,weight:80,done:false},{reps:8,weight:80,done:false},{reps:6,weight:85,done:false},{reps:6,weight:85,done:false}]},
       {name:'Overhead Press',muscle:'Shoulders',sets:[{reps:10,weight:50,done:false},{reps:10,weight:50,done:false},{reps:8,weight:55,done:false}]},
       {name:'Incline DB Press',muscle:'Chest',sets:[{reps:10,weight:28,done:false},{reps:10,weight:28,done:false},{reps:8,weight:30,done:false}]},
     ]},
-    {id:'d2',name:'Pull Day',date:fmtDate(addDays(new Date(),1)),notes:'',exercises:[]},
-    {id:'d3',name:'Legs Day',date:fmtDate(addDays(new Date(),2)),notes:'',exercises:[]},
+    {id:'d2',name:'Pull Day',iso:isoOf(addDays(new Date(),1)),date:fmtDate(addDays(new Date(),1)),notes:'',exercises:[]},
+    {id:'d3',name:'Legs Day',iso:isoOf(addDays(new Date(),2)),date:fmtDate(addDays(new Date(),2)),notes:'',exercises:[]},
   ]};
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(S));}
@@ -225,6 +228,18 @@ let S=load(), renamingDay=null, delDayId=null;
 function uid(){return Math.random().toString(36).slice(2,8);}
 function fmtDate(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
 function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r;}
+// Dates are stored as local YYYY-MM-DD (never UTC) so the calendar shows the exact day you trained.
+function isoOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fromISO(iso){const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d);}
+function migrateDates(st){
+  (st.days||[]).forEach(day=>{
+    if(day.iso&&/^\d{4}-\d{2}-\d{2}$/.test(day.iso))return;
+    const p=day.date?new Date(day.date):null;
+    day.iso=isoOf(p&&!isNaN(p)?p:new Date());
+    day.date=fmtDate(fromISO(day.iso));
+  });
+}
+function setDayDate(v){if(!v)return;const day=getDay();day.iso=v;day.date=fmtDate(fromISO(v));render();}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function getDay(){return S.days[S.activeDay]||S.days[0];}
 function render(){renderTabs();renderPanel();save();}
@@ -254,7 +269,7 @@ function renderPanel(){
   hdr.innerHTML=`
     <div class="day-header-left">
       <div class="day-title">Day ${idx+1} — ${esc(day.name)}</div>
-      <div class="day-date">${esc(day.date)}</div>
+      <label class="day-date-wrap">📅 Workout date <input type="date" class="day-date-inp" value="${esc(day.iso||'')}" onchange="setDayDate(this.value)"/></label>
     </div>
     <div class="day-header-right">
       <div class="split-badge">
@@ -346,8 +361,8 @@ function renderPanel(){
 
 function addDay(){
   const n=S.days.length+1;
-  const d=new Date();d.setDate(d.getDate()+S.days.length);
-  S.days.push({id:uid(),name:'Day '+n,date:fmtDate(d),notes:'',exercises:[]});
+  const d=new Date(); // new workout defaults to today; change it with the date picker
+  S.days.push({id:uid(),name:'Day '+n,iso:isoOf(d),date:fmtDate(d),notes:'',exercises:[]});
   S.activeDay=S.days.length-1;render();
 }
 function openRename(idx){renamingDay=idx;document.getElementById('inp-rename').value=S.days[idx].name;openM('m-rename');setTimeout(()=>document.getElementById('inp-rename').focus(),80);}

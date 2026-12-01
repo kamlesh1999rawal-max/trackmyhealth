@@ -398,11 +398,14 @@ footer{padding:32px 5%;border-top:1px solid var(--border);display:flex;align-ite
 
 <script>
 let selectedGoal='build_muscle';
+// Safe storage: some viewers (previews, private mode) block localStorage — never let that break the buttons.
+function getStore(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function setStore(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
 
 // Open modal on any start button
 ['nav-start-btn','hero-start-btn','cta-start-btn'].forEach(id=>{
   document.getElementById(id)?.addEventListener('click',()=>{
-    const u=JSON.parse(localStorage.getItem('tmh_user')||'{}');
+    let u={};try{u=JSON.parse(getStore('tmh_user')||'{}')||{};}catch(e){}
     if(u.name) window.location.href='muscle-dashboard.html';
     else document.getElementById('modal').classList.add('open');
   });
@@ -438,9 +441,11 @@ document.getElementById('step2-back').addEventListener('click',()=>setStep(1));
 document.getElementById('step3-back').addEventListener('click',()=>setStep(2));
 
 document.getElementById('step2-next').addEventListener('click',()=>{
-  if(!document.getElementById('inp-name').value.trim()){
-    alert('Please enter your name!');return;
+  const nm=document.getElementById('inp-name');
+  if(!nm.value.trim()){
+    nm.style.borderColor='#ef4444';nm.placeholder='Please enter your name';nm.focus();return;
   }
+  nm.style.borderColor='';
   setStep(3);
 });
 
@@ -485,8 +490,8 @@ document.getElementById('step3-finish').addEventListener('click',()=>{
     fatG:parseInt(document.getElementById('inp-fat').value)||70,
     joinDate:new Date().toISOString()
   };
-  localStorage.setItem('tmh_user',JSON.stringify(user));
-  localStorage.setItem('muscletrack_user',JSON.stringify(user));
+  setStore('tmh_user',JSON.stringify(user));
+  setStore('muscletrack_user',JSON.stringify(user));
   window.location.href='muscle-dashboard.html';
 });
 

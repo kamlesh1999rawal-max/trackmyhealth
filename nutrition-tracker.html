@@ -256,7 +256,10 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 
 <script>
 const NKEY='mt_nut_v4';
-const GOALS={calories:2200,protein:150,carbs:250,fat:70,fiber:30};
+const GOALS=(()=>{const g={calories:2200,protein:150,carbs:250,fat:70,fiber:30};
+  try{const u=JSON.parse(localStorage.getItem('tmh_user')||localStorage.getItem('muscletrack_user')||'{}')||{};
+    if(+u.targetCal)g.calories=+u.targetCal;if(+u.proteinG)g.protein=+u.proteinG;if(+u.carbsG)g.carbs=+u.carbsG;if(+u.fatG)g.fat=+u.fatG;}catch(e){}
+  return g;})();
 let previewFoods=[];
 
 function getState(){
