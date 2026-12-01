@@ -48,17 +48,9 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(9,9,13,.82);
 .stats-inner{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:24px;max-width:800px;margin:0 auto;text-align:center;}
 .stat-val{font-size:36px;font-weight:800;background:linear-gradient(135deg,var(--accent),#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
 .stat-label{font-size:13px;color:var(--t2);margin-top:4px;}
-.features-section{padding:80px 5%;}
 .section-badge{text-align:center;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:12px;}
 .section-title{text-align:center;font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-1px;margin-bottom:12px;}
 .section-sub{text-align:center;font-size:15px;color:var(--t2);max-width:500px;margin:0 auto 48px;line-height:1.6;}
-.features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;max-width:1100px;margin:0 auto;}
-.feature-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;transition:all .3s;}
-.feature-card:hover{border-color:rgba(108,99,255,.4);transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.3);}
-.feature-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:14px;}
-.feature-title{font-size:16px;font-weight:700;margin-bottom:6px;}
-.feature-desc{font-size:13px;color:var(--t2);line-height:1.6;}
-.feature-tag{display:inline-block;margin-top:10px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;}
 .how-section{padding:80px 5%;background:rgba(108,99,255,.04);}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;max-width:900px;margin:0 auto;}
 .step{text-align:center;padding:24px;}
@@ -140,7 +132,8 @@ body.gm-open{overflow:hidden;}
 .g-head{display:flex;align-items:center;gap:14px;margin-bottom:10px;}
 .g-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none;}
 .g-title{font-size:24px;font-weight:800;letter-spacing:-.5px;}
-.g-count{font-size:12px;color:var(--t2);}
+.g-count{font-size:12px;color:var(--t2);margin-top:3px;}
+.g-tag{display:inline-block;font-weight:700;font-size:11px;padding:2px 8px;border-radius:20px;background:rgba(255,255,255,.06);}
 .g-desc{color:var(--t2);font-size:15px;line-height:1.6;margin:4px 0 22px;max-width:640px;}
 .g-steps{list-style:none;counter-reset:s;display:grid;gap:12px;margin-bottom:20px;}
 .g-steps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start;font-size:15px;line-height:1.55;}
@@ -162,7 +155,7 @@ body.gm-open{overflow:hidden;}
 @media(max-width:430px){.nav-logo{font-size:0;gap:0;}.nav-inner{gap:8px;}}
 @media(prefers-reduced-motion:reduce){.nav-how,.hero-btn2,.g-tab{transition:none;}}
 
-@media(max-width:700px){.nav-links{display:none;}.mock-grid{grid-template-columns:repeat(2,1fr);}.features-grid{grid-template-columns:1fr;}.steps{grid-template-columns:1fr;}.modal-form-grid{grid-template-columns:1fr;}.goal-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:700px){.nav-links{display:none;}.mock-grid{grid-template-columns:repeat(2,1fr);}.steps{grid-template-columns:1fr;}.modal-form-grid{grid-template-columns:1fr;}.goal-grid{grid-template-columns:1fr 1fr;}}
 </style>
 <style id="premium-theme">
 /* Premium theme: obsidian black with a soft violet + gold glow and gold-tinted edges */
@@ -192,7 +185,6 @@ body{
       TrackMyHealth
     </a>
     <div class="nav-links">
-      <a href="#features">Features</a>
       <a href="#how">Getting started</a>
       <a href="#privacy">Privacy</a>
     </div>
@@ -245,75 +237,6 @@ body{
   </div>
 </section>
 
-<!-- FEATURES -->
-<section class="features-section" id="features">
-  <div class="section-badge">Everything You Need</div>
-  <h2 class="section-title">Built for serious fitness</h2>
-  <p class="section-sub">Every feature you need to track, analyze and improve your fitness journey.</p>
-  <div class="features-grid">
-    <div class="feature-card">
-      <div class="feature-icon" style="background:rgba(108,99,255,.15);">🏋️</div>
-      <div class="feature-title">Workout Tracker</div>
-      <div class="feature-desc">Log exercises with sets, reps and weight. Multiple workout splits. Track your progress day by day.</div>
-      <span class="feature-tag" style="background:rgba(108,99,255,.15);color:#a78bfa;">Core Feature</span>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon" style="background:rgba(16,185,129,.15);">🥗</div>
-      <div class="feature-title">Nutrition Tracker</div>
-      <div class="feature-desc">Search 500,000+ foods. Auto-fill calories, protein, carbs, fat and fiber. Weekly averages and daily logs.</div>
-      <span class="feature-tag" style="background:rgba(16,185,129,.15);color:#34d399;">Core Feature</span>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon" style="background:rgba(59,130,246,.15);">🔄</div>
-      <div class="feature-title">Recovery Tracker</div>
-      <div class="feature-desc">Log sleep, energy, stress, water and muscle soreness. Get a daily recovery score 0–10.</div>
-      <span class="feature-tag" style="background:rgba(59,130,246,.15);color:#60a5fa;">Health</span>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon" style="background:rgba(245,158,11,.15);">📏</div>
-      <div class="feature-title">Body Measurements</div>
-      <div class="feature-desc">Track weight, body fat, chest, waist, arms, legs and more. BMI calculator and goal tracking.</div>
-      <span class="feature-tag" style="background:rgba(245,158,11,.15);color:#fbbf24;">Progress</span>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon" style="background:rgba(239,68,68,.15);">📸</div>
-      <div class="feature-title">Progress Photos</div>
-      <div class="feature-desc">Upload weekly photos. Before/after comparison. Filter by pose. See your transformation visually.</div>
-      <span class="feature-tag" style="background:rgba(239,68,68,.15);color:#f87171;">Visual</span>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon" style="background:rgba(108,99,255,.15);">📈</div>
-      <div class="feature-title">Strength Progress</div>
-      <div class="feature-desc">Auto-reads your workout data. Shows PRs, progress charts and volume by muscle group.</div>
-      <span class="feature-tag" style="background:rgba(108,99,255,.15);color:#a78bfa;">Analytics</span>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon" style="background:rgba(16,185,129,.15);">🎯</div>
-      <div class="feature-title">Goals</div>
-      <div class="feature-desc">Set fitness, nutrition and lifestyle goals. Track progress with visual bars. Set deadlines and celebrate wins.</div>
-      <span class="feature-tag" style="background:rgba(16,185,129,.15);color:#34d399;">Motivation</span>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon" style="background:rgba(245,158,11,.15);">📅</div>
-      <div class="feature-title">Calendar</div>
-      <div class="feature-desc">See all workouts, nutrition, recovery and custom events in a monthly calendar view with heatmap.</div>
-      <span class="feature-tag" style="background:rgba(245,158,11,.15);color:#fbbf24;">Overview</span>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon" style="background:rgba(139,92,246,.15);">🤖</div>
-      <div class="feature-title">AI Coach</div>
-      <div class="feature-desc">Get personalized advice based on YOUR actual data. Weekly plans, nutrition tips, recovery recommendations.</div>
-      <span class="feature-tag" style="background:rgba(139,92,246,.15);color:#c4b5fd;">AI Powered</span>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon" style="background:rgba(59,130,246,.15);">📊</div>
-      <div class="feature-title">Smart Dashboard</div>
-      <div class="feature-desc">All your data in one place. Strength chart, nutrition donut, recovery ring, photos and goals — live.</div>
-      <span class="feature-tag" style="background:rgba(59,130,246,.15);color:#60a5fa;">Overview</span>
-    </div>
-  </div>
-</section>
-
 <!-- HOW IT WORKS -->
 <section class="how-section" id="how">
   <div class="section-badge">Simple Process</div>
@@ -342,9 +265,9 @@ body{
 <div class="gm-bg" id="guide" role="dialog" aria-modal="true" aria-labelledby="gm-title" hidden>
 <section class="gm">
   <button class="gm-close" id="gm-close" aria-label="Close guide">✕</button>
-  <div class="section-badge">Page by page</div>
-  <h2 class="section-title" id="gm-title">How each page works</h2>
-  <p class="section-sub">A quick walk through every part of TrackMyHealth, from the Workout Tracker to Settings.</p>
+  <div class="section-badge">Everything you need</div>
+  <h2 class="section-title" id="gm-title">How it works</h2>
+  <p class="section-sub">Every feature you need to track, analyze and improve your fitness journey. Pick a page to see what it does and how to use it.</p>
   <div class="guide">
     <div class="g-tabs" id="g-tabs" role="tablist" aria-label="Pages"></div>
     <div class="g-panel" id="g-panel" role="tabpanel" aria-live="polite"></div>
@@ -586,86 +509,86 @@ document.getElementById('modal').addEventListener('click',e=>{
 // ===== Page-by-page guide =====
 {
   const G=[
-    {icon:'🏋️',bg:'rgba(108,99,255,.15)',name:'Workout Tracker',href:'workout-tracker.html',
-     desc:'Log every training session: exercises, sets, reps and weight, one workout day at a time.',
+    {icon:'🏋️',bg:'rgba(108,99,255,.15)',name:'Workout Tracker',tag:'Core feature',tc:'#a78bfa',href:'workout-tracker.html',
+     desc:'Log exercises with sets, reps and weight. Multiple workout splits. Track your progress day by day.',
      steps:['Pick a day at the top, or press <b>+ Add New Day</b> to start a new workout.',
             'Set the <b>Workout date</b> with the date picker so the calendar shows the right day.',
             'Use a <b>Quick Template</b> (Push, Pull, Leg Day…) or add your own exercises.',
             'Type the reps and kg for each set. Press <b>+ Add Set</b> for more sets.',
             'Tick <b>Done</b> as you finish each set, then press <b>💾 Save All</b>.'],
      tip:'Rename a day with ✏️ and add notes with 📝 Notes. Today\'s Summary shows your total sets and volume.'},
-    {icon:'🥗',bg:'rgba(16,185,129,.15)',name:'Nutrition Tracker',href:'nutrition-tracker.html',
-     desc:'Log what you eat and see calories, protein, carbs, fat and fiber against your daily targets.',
+    {icon:'🥗',bg:'rgba(16,185,129,.15)',name:'Nutrition Tracker',tag:'Core feature',tc:'#34d399',href:'nutrition-tracker.html',
+     desc:'Search 500,000+ foods. Auto-fill calories, protein, carbs, fat and fiber. Weekly averages and daily logs.',
      steps:['Type a food in <b>🔍 Search Food</b> and choose it from the results.',
             'Set the grams or servings, then press <b>+ Add to Log</b>.',
             'Can\'t find it? Use <b>✏️ Add Food Manually</b> and enter the numbers yourself.',
             'Watch the bars fill up towards your calorie and protein targets.',
             'Press <b>💾 Save Day</b>. Use <b>+ Add Day</b> to start the next day.'],
      tip:'Your targets come from your profile. Change them in Settings → Nutrition Goals, or use ⚡ Calculate for Me.'},
-    {icon:'📊',bg:'rgba(59,130,246,.15)',name:'Smart Dashboard',href:'muscle-dashboard.html',
-     desc:'Everything you log, together on one screen. There is nothing to fill in here: it updates by itself.',
+    {icon:'📊',bg:'rgba(59,130,246,.15)',name:'Smart Dashboard',tag:'Overview',tc:'#60a5fa',href:'muscle-dashboard.html',
+     desc:'All your data in one place. Strength chart, nutrition donut, recovery ring, body measurements and coach insights, all live. There is nothing to fill in here: it updates by itself.',
      steps:['See your latest <b>weight</b>, today\'s <b>calories</b> and <b>protein</b>, last night\'s <b>sleep</b> and your <b>recovery score</b>.',
             'Follow your strength on the <b>Strength Progress</b> chart.',
             'Check the macro ring, body measurements and recent workouts.',
             'Read <b>Coach Insights</b> for tips based on your own data.',
             'Click <b>View ›</b> on any card to jump to that page.'],
      tip:'If a box shows “—”, that page has no data yet. The box tells you where to log it.'},
-    {icon:'📈',bg:'rgba(108,99,255,.15)',name:'Strength Progress',href:'strength-progress.html',
-     desc:'Reads your Workout Tracker automatically to show how much stronger you are getting.',
+    {icon:'📈',bg:'rgba(108,99,255,.15)',name:'Strength Progress',tag:'Analytics',tc:'#a78bfa',href:'strength-progress.html',
+     desc:'Auto-reads your workout data. Shows PRs, progress charts and volume by muscle group.',
      steps:['Log a few workouts in the Workout Tracker first.',
             'Choose an exercise from <b>📋 All Exercises</b>.',
             'Switch the chart between <b>Max Weight</b>, <b>Best Reps</b> and <b>Volume</b>.',
             'See your best lifts in <b>🏆 Personal Records</b>.',
             'Check <b>💪 Volume by Muscle Group</b> to spot muscles you train less.'],
      tip:'Use the same exercise names each time (for example “Bench Press”) so your history joins up.'},
-    {icon:'🔄',bg:'rgba(59,130,246,.15)',name:'Recovery Tracker',href:'recovery-tracker.html',
-     desc:'Rate how well your body is recovering and get a daily score out of 10.',
+    {icon:'🔄',bg:'rgba(59,130,246,.15)',name:'Recovery Tracker',tag:'Health',tc:'#60a5fa',href:'recovery-tracker.html',
+     desc:'Log sleep, energy, stress, water and muscle soreness. Get a daily recovery score 0–10.',
      steps:['Choose the day type: <b>🏋️ Training</b>, <b>😴 Rest Day</b>, <b>🚶 Active Recovery</b> or <b>🔅 Deload</b>.',
             'Move the sliders for sleep hours, sleep quality, energy, stress and water.',
             'Tap any sore muscles and set how sore they are.',
             'Press <b>💾 Save Entry</b> to get your recovery score.',
             'Use the ← → arrows to log another day and see <b>📅 History</b>.'],
      tip:'8–10 means fully recovered: a good day to push hard. Under 6 means take it easier.'},
-    {icon:'📏',bg:'rgba(245,158,11,.15)',name:'Body Measurements',href:'body-measurements.html',
-     desc:'Track your weight, body fat and body sizes over time, with a BMI calculator.',
+    {icon:'📏',bg:'rgba(245,158,11,.15)',name:'Body Measurements',tag:'Progress',tc:'#fbbf24',href:'body-measurements.html',
+     desc:'Track weight, body fat, chest, waist, arms, legs and more. BMI calculator and goal tracking.',
      steps:['Press <b>+ Log Measurement</b>.',
             'Fill in what you have: weight, body fat %, chest, waist, hips, arms, thighs and more.',
             'Press <b>💾 Save Entry</b>. Each date gets its own entry.',
             'Press <b>🎯 Set Goals</b> to add target weight, waist, body fat or arms.',
             'Open <b>📈 Progress Charts</b> to see each measurement change over time.'],
      tip:'Measure at the same time of day, ideally in the morning, so the numbers are easy to compare.'},
-    {icon:'📸',bg:'rgba(239,68,68,.15)',name:'Progress Photos',href:'progress-photos.html',
-     desc:'Save progress photos and compare before and after.',
+    {icon:'📸',bg:'rgba(239,68,68,.15)',name:'Progress Photos',tag:'Visual',tc:'#f87171',href:'progress-photos.html',
+     desc:'Upload weekly photos. Before/after comparison. Filter by pose. See your transformation visually.',
      steps:['Press <b>📤 Upload New Photo</b> and <b>Select Photo</b>.',
             'Choose the pose: <b>Front</b>, <b>Side</b>, <b>Back</b> or <b>Flexing</b>.',
             'Add the date, plus your weight and notes if you like.',
             'Press <b>💾 Save Photo</b>.',
             'Use <b>⚖️ Before &amp; After Compare</b> to put two photos side by side.'],
      tip:'Photos stay on your own device only. Use the same spot and lighting each week.'},
-    {icon:'🎯',bg:'rgba(16,185,129,.15)',name:'Goals',href:'goals.html',
-     desc:'Set goals with a target and a deadline, and watch the progress bar fill.',
+    {icon:'🎯',bg:'rgba(16,185,129,.15)',name:'Goals',tag:'Motivation',tc:'#34d399',href:'goals.html',
+     desc:'Set fitness, nutrition and lifestyle goals. Track progress with visual bars. Set deadlines and celebrate wins.',
      steps:['Press <b>+ Add Goal</b>.',
             'Give it a name and pick a category: <b>💪 Fitness</b>, <b>🥗 Nutrition</b>, <b>🏋️ Workout</b> or <b>🌟 Lifestyle</b>.',
             'Enter your current value, target value, unit and target date.',
             'Press <b>Save Goal</b>.',
             'Update your progress with ✏️. Finished goals move to <b>✅ Completed Goals</b>.'],
      tip:'Small goals with a clear date (for example “Bench 100 kg by March”) are easier to keep.'},
-    {icon:'📅',bg:'rgba(245,158,11,.15)',name:'Calendar',href:'calendar.html',
-     desc:'See your workouts, meals and recovery logs on a monthly calendar.',
+    {icon:'📅',bg:'rgba(245,158,11,.15)',name:'Calendar',tag:'Overview',tc:'#fbbf24',href:'calendar.html',
+     desc:'See all workouts, nutrition, recovery and custom events in a monthly calendar view with heatmap.',
      steps:['Open the month to see which days you trained, ate and recovered.',
             'Click any day to see its details.',
             'Press <b>+ Add Event</b> to add your own events, like a competition or a check-in.',
             'Check <b>📌 Upcoming Events &amp; Deadlines</b>, including goal dates.',
             'Use the <b>🔥 Activity Heatmap</b> to see how consistent your last 60 days were.'],
      tip:'Press Today to jump back to the current month.'},
-    {icon:'⭐',bg:'rgba(212,175,95,.15)',name:'Reviews',href:'reviews.html',
+    {icon:'⭐',bg:'rgba(212,175,95,.15)',name:'Reviews',tag:'Community',tc:'#f3d48a',href:'reviews.html',
      desc:'Rate TrackMyHealth and read what others think.',
      steps:['Choose a star rating under <b>Rate this website</b>.',
             'Enter your name and write your review.',
             'Submit it to add it to the list.',
             'Sort reviews by <b>Newest</b> or <b>Top rated</b>.'],
      tip:'Reviews are saved in your own browser, like the rest of your data.'},
-    {icon:'⚙️',bg:'rgba(123,138,184,.15)',name:'Settings',href:'settings.html',
+    {icon:'⚙️',bg:'rgba(123,138,184,.15)',name:'Settings',tag:'Your account',tc:'#c4b5fd',href:'settings.html',
      desc:'Your profile, targets, units and backups.',
      steps:['Update your name, age, height, weight and goal in <b>👤 Profile Information</b>.',
             'Press <b>⚡ Calculate for Me</b> to set your daily calories and macros automatically.',
@@ -682,7 +605,7 @@ document.getElementById('modal').addEventListener('click',e=>{
     tabs.querySelectorAll('.g-tab').forEach((t,j)=>{t.classList.toggle('on',j===cur);t.setAttribute('aria-selected',j===cur);t.tabIndex=j===cur?0:-1;});
     const nx=G[(cur+1)%G.length];
     panel.innerHTML=`<div class="g-head"><div class="g-icon" style="background:${g.bg}">${g.icon}</div>
-      <div><div class="g-title">${g.name}</div><div class="g-count">Page ${cur+1} of ${G.length}</div></div></div>
+      <div><div class="g-title">${g.name}</div><div class="g-count"><span class="g-tag" style="color:${g.tc}">${g.tag}</span> · Page ${cur+1} of ${G.length}</div></div></div>
       <p class="g-desc">${g.desc}</p>
       <ol class="g-steps">${g.steps.map(s=>`<li><span>${s}</span></li>`).join('')}</ol>
       <div class="g-tip">💡 ${g.tip}</div>
