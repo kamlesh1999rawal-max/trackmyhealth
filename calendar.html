@@ -213,14 +213,22 @@ let currentYear=new Date().getFullYear();
 let currentMonth=new Date().getMonth();
 let selectedDate=null;
 
-function todayISO(){return new Date().toISOString().slice(0,10);}
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+// Workouts by their real date (from the Workout Tracker)
+function getWorkoutsByDate(){
+  const m={};
+  try{const st=JSON.parse(localStorage.getItem('mt_wt_v5')||'null');
+    ((st&&st.days)||[]).forEach(d=>{if(d.iso&&(d.exercises||[]).length)(m[d.iso]=m[d.iso]||[]).push(d);});}catch(e){}
+  return m;
+}
+function escH(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function offsetDate(base,n){const d=new Date(base+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
 function fmtDate(d){return new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});}
 function getEvents(){try{return JSON.parse(localStorage.getItem(EV_KEY)||'[]');}catch(e){return[];}}
 function setEvents(e){localStorage.setItem(EV_KEY,JSON.stringify(e));}
 
 function getDataMaps(){
-  const maps={workout:{},nutrition:{},recovery:{}};
+  const maps={workout:getWorkoutsByDate(),nutrition:{},recovery:{}};
   try{const rc=JSON.parse(localStorage.getItem('mt_recovery_v1')||'{}');Object.keys(rc).forEach(d=>{maps.recovery[d]=rc[d].score||0;});}catch(e){}
   try{const ntv2=JSON.parse(localStorage.getItem('mt_nutrition_v2')||'{}');Object.keys(ntv2).forEach(d=>{if(ntv2[d].entries&&ntv2[d].entries.length>0)maps.nutrition[d]=true;});}catch(e){}
   return maps;
@@ -277,7 +285,7 @@ function renderCalendar(){
     const dayEvents=events.filter(e=>e.date===dateStr);
     const dayGoals=goals.filter(g=>g.date===dateStr);
     let dots='';
-    if(hasRecovery) dots+=`<div class="cal-dot" style="background:rgba(108,99,255,.7);" title="Workout/Recovery"></div>`;
+    if(maps.workout[dateStr]) dots+=`<div class="cal-dot" style="background:rgba(108,99,255,.9);" title="Workout"></div>`;
     if(hasNutrition) dots+=`<div class="cal-dot" style="background:rgba(16,185,129,.7);" title="Nutrition"></div>`;
     if(hasRecovery) dots+=`<div class="cal-dot" style="background:rgba(59,130,246,.7);" title="Recovery"></div>`;
     dayEvents.forEach(()=>dots+=`<div class="cal-dot" style="background:var(--orange);" title="Event"></div>`);
@@ -302,6 +310,11 @@ function renderDayDetail(dateStr){
   const goals=JSON.parse(localStorage.getItem('mt_goals_v1')||'[]').filter(g=>g.date===dateStr&&!g.completed);
   const items=[];
   document.getElementById('detail-title').textContent='📅 '+fmtDate(dateStr);
+  (getWorkoutsByDate()[dateStr]||[]).forEach(w=>{
+    const sets=w.exercises.reduce((a,ex)=>a+(ex.sets||[]).length,0);
+    const vol=w.exercises.reduce((a,ex)=>a+(ex.sets||[]).reduce((b,st)=>b+(parseFloat(st.weight)||0)*(parseInt(st.reps)||0),0),0);
+    items.push({icon:'🏋️',title:escH(w.name||'Workout'),sub:escH(w.exercises.map(ex=>ex.name).join(', '))+` · ${sets} sets · ${Math.round(vol).toLocaleString()} kg`,badge:'Workout',badgeColor:'rgba(108,99,255,.2)',badgeTextColor:'#a78bfa'});
+  });
   try{const rc=JSON.parse(localStorage.getItem('mt_recovery_v1')||'{}');if(rc[dateStr]){const r=rc[dateStr];items.push({icon:'🔄',title:'Recovery Score: '+r.score+'/10',sub:`Sleep: ${r.sleep}h · Energy: ${r.energy}/10 · Stress: ${r.stress}/10 · Water: ${r.water}L`,badge:r.dayType||'Recovery',badgeColor:'rgba(59,130,246,.2)',badgeTextColor:'#60a5fa'});}}catch(e){}
   try{const ntv2=JSON.parse(localStorage.getItem('mt_nutrition_v2')||'{}');if(ntv2[dateStr]&&ntv2[dateStr].entries&&ntv2[dateStr].entries.length){const t=ntv2[dateStr].entries.reduce((a,e)=>({cal:a.cal+e.calories,prot:a.prot+e.protein}),{cal:0,prot:0});items.push({icon:'🥗',title:'Nutrition Logged',sub:`${Math.round(t.cal)} kcal · ${Math.round(t.prot)}g protein · ${ntv2[dateStr].entries.length} items`,badge:'Nutrition',badgeColor:'rgba(16,185,129,.2)',badgeTextColor:'#34d399'});}}catch(e){}
   events.forEach(ev=>{const typeEmoji={event:'📅',rest:'😴',competition:'🏆',checkin:'📊',goal:'🎯'}[ev.type]||'📅';items.push({icon:typeEmoji,title:ev.name,sub:'Custom event',badge:ev.type,badgeColor:'rgba(245,158,11,.2)',badgeTextColor:'#fbbf24',id:ev.id,isEvent:true});});
@@ -345,6 +358,7 @@ function renderStreak(){
   let workoutDays=0,nutritionDays=0,recoveryDays=0,streak=0,inStreak=true;
   const rcDates={};
   try{const rc=JSON.parse(localStorage.getItem('mt_recovery_v1')||'{}');Object.keys(rc).forEach(d=>{rcDates[d]=true;});}catch(e){}
+  const wkDates=getWorkoutsByDate();
   const ntDates={};
   try{const ntv2=JSON.parse(localStorage.getItem('mt_nutrition_v2')||'{}');Object.keys(ntv2).forEach(d=>{if(ntv2[d].entries&&ntv2[d].entries.length>0)ntDates[d]=true;});}catch(e){}
   const cells=[];
@@ -353,18 +367,23 @@ function renderStreak(){
     const isToday=d===today;
     const hasRecovery=rcDates[d];
     const hasNutrition=ntDates[d];
-    if(hasRecovery) workoutDays++;
+    const hasWorkout=!!wkDates[d];
+    if(hasWorkout) workoutDays++;
     if(hasNutrition) nutritionDays++;
     if(hasRecovery) recoveryDays++;
-    if(inStreak){if(hasRecovery||hasNutrition)streak++;else if(i<59)inStreak=false;}
+    if(inStreak){if(hasWorkout||hasRecovery||hasNutrition)streak++;else if(i<59)inStreak=false;}
     let cls='streak-cell empty';
-    if(hasRecovery&&hasNutrition) cls='streak-cell all';
+    if(hasWorkout&&(hasRecovery||hasNutrition)) cls='streak-cell all';
+    else if(hasWorkout) cls='streak-cell workout';
+    else if(hasRecovery&&hasNutrition) cls='streak-cell all';
     else if(hasRecovery) cls='streak-cell recovery';
     else if(hasNutrition) cls='streak-cell nutrition';
     if(isToday) cls+=' today-cell';
     cells.push(`<div class="${cls}" title="${d}">${new Date(d+'T12:00:00').getDate()}</div>`);
   }
   grid.innerHTML=cells.join('');
+  // Current streak: consecutive real days with any log, counting back from today (or yesterday if today is still empty)
+  streak=0;{const has=d=>!!(wkDates[d]||rcDates[d]||ntDates[d]);let d=today;if(!has(d))d=offsetDate(today,-1);while(has(d)){streak++;d=offsetDate(d,-1);}}
   document.getElementById('total-workout-days').textContent=workoutDays;
   document.getElementById('total-nutrition-days').textContent=nutritionDays;
   document.getElementById('total-recovery-days').textContent=recoveryDays;

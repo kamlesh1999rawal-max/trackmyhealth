@@ -302,13 +302,15 @@ function loadWorkouts(){try{const r=localStorage.getItem(WT_KEY);if(r)return JSO
 function renderWorkoutWidgets(){
   const data=loadWorkouts();
   const days=(data&&data.days)?data.days:[];
-  const loggedDays=days.filter(d=>d.exercises&&d.exercises.length>0);
+  const loggedDays=days.filter(d=>d.exercises&&d.exercises.length>0)
+    .sort((a,b)=>String(a.iso||'').localeCompare(String(b.iso||'')));
 
-  let streak=0;
-  for(let i=days.length-1;i>=0;i--){
-    if(days[i].exercises&&days[i].exercises.length>0)streak++;
-    else break;
-  }
+  // Streak = consecutive real calendar days with a workout, ending today (or yesterday if today isn't logged yet)
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const trained=new Set(loggedDays.map(d=>d.iso).filter(Boolean));
+  let streak=0;const cur=new Date();
+  if(!trained.has(iso(cur)))cur.setDate(cur.getDate()-1);
+  while(trained.has(iso(cur))){streak++;cur.setDate(cur.getDate()-1);}
   document.getElementById('streak-num').textContent=streak+' day'+(streak!==1?'s':'');
   document.getElementById('streak-sub').textContent=streak>0?'Keep it up! 🔥':'Start logging workouts!';
 
