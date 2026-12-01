@@ -89,6 +89,23 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 .save-toast{position:fixed;bottom:24px;right:24px;background:var(--green);color:#fff;font-size:13px;font-weight:600;padding:10px 20px;border-radius:10px;display:none;z-index:999;}
 @media(max-width:700px){.sidebar{display:none;}.main{padding:16px;}.current-grid{grid-template-columns:repeat(2,1fr);}.form-grid{grid-template-columns:repeat(2,1fr);}.bmi-card{grid-template-columns:1fr;}.history-table th:nth-child(n+4),.history-table td:nth-child(n+4){display:none;}}
 </style>
+<style id="premium-theme">
+/* Premium theme: obsidian black with a soft violet + gold glow and gold-tinted edges */
+:root{
+  --bg:#09090d;--sidebar:#0c0c12;--card:#14141c;--card2:#1b1b25;
+  --border:rgba(212,175,95,0.14);
+}
+body{
+  background:
+    radial-gradient(1100px 620px at 85% -12%,rgba(124,58,237,.20),transparent 62%),
+    radial-gradient(900px 520px at -12% 108%,rgba(212,175,95,.11),transparent 60%),
+    linear-gradient(180deg,#0b0b11 0%,#08080b 100%);
+  background-color:#09090d;
+  background-attachment:fixed;
+}
+.sidebar{background:linear-gradient(180deg,#0e0e15 0%,#0a0a0f 100%);border-right-color:rgba(212,175,95,.14);}
+.card,.stat-card{box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.35);}
+</style>
 </head>
 <body>
 <aside class="sidebar">
@@ -176,7 +193,7 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 <div class="save-toast" id="save-toast">✅ Measurement saved!</div>
 
 <div id="goals-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;align-items:center;justify-content:center;">
-  <div style="background:#1a2250;border:1px solid rgba(108,99,255,.4);border-radius:16px;padding:28px;width:420px;max-width:95vw;">
+  <div style="background:#14141c;border:1px solid rgba(108,99,255,.4);border-radius:16px;padding:28px;width:420px;max-width:95vw;">
     <h3 style="font-size:18px;font-weight:700;margin-bottom:16px;">🎯 Set Your Goals</h3>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
       <div class="form-field"><label>Target Weight (kg)</label><input id="g-weight" type="number" step="0.1"/></div>
