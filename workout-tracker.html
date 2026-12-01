@@ -42,6 +42,8 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 .day-tab-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--t2);margin-bottom:2px;}
 .day-tab.active .day-tab-label{color:rgba(255,255,255,.7);}
 .day-tab-num{font-size:22px;font-weight:700;}
+.day-tab-wd{font-size:10px;color:var(--t2);margin-top:2px;}
+.day-tab.active .day-tab-wd{color:rgba(255,255,255,.8);}
 .day-tab-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);margin:4px auto 0;opacity:.6;}
 .day-tab.active .day-tab-dot{background:#fff;}
 .btn-add-day{width:72px;padding:12px 0;background:rgba(108,99,255,.1);border:1px dashed rgba(108,99,255,.4);border-radius:10px;color:var(--accent);font-size:20px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;}
@@ -190,7 +192,7 @@ body{
       <div class="topbar-sub">Log your exercises, weights &amp; sets — day by day.</div>
     </div>
     <div class="topbar-actions">
-      <button class="btn btn-outline" onclick="addDay()">+ Add New Day</button>
+      <button class="btn btn-outline" onclick="addDay()">+ Today's Workout</button>
       <button class="btn btn-accent" onclick="saveAll()">💾 Save All</button>
     </div>
   </div>
@@ -233,14 +235,21 @@ function load(){
       {name:'Overhead Press',muscle:'Shoulders',sets:[{reps:10,weight:50,done:false},{reps:10,weight:50,done:false},{reps:8,weight:55,done:false}]},
       {name:'Incline DB Press',muscle:'Chest',sets:[{reps:10,weight:28,done:false},{reps:10,weight:28,done:false},{reps:8,weight:30,done:false}]},
     ]},
-    {id:'d2',name:'Pull Day',iso:isoOf(addDays(new Date(),1)),date:fmtDate(addDays(new Date(),1)),notes:'',exercises:[]},
-    {id:'d3',name:'Legs Day',iso:isoOf(addDays(new Date(),2)),date:fmtDate(addDays(new Date(),2)),notes:'',exercises:[]},
   ]};
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(S));}
 function saveAll(){save();const b=document.querySelector('.btn-accent');b.textContent='✅ Saved!';setTimeout(()=>b.textContent='💾 Save All',1500);}
 
 let S=load(), renamingDay=null, delDayId=null;
+// Only real workouts get a date tab: drop empty days (no exercises, no notes) that aren't today.
+(function dropEmptyDays(){ // also selects today
+  const t=isoOf(new Date());
+  S.days=S.days.filter(d=>(d.exercises||[]).length||String(d.notes||'').trim()||d.iso===t);
+  // Open on today: today's workout is ready to log (it disappears tomorrow if you leave it empty).
+  let ti=S.days.findIndex(d=>d.iso===t);
+  if(ti<0){S.days.push({id:uid(),name:'Workout',iso:t,date:fmtDate(new Date()),notes:'',exercises:[]});ti=S.days.length-1;}
+  S.activeDay=ti;
+})();
 
 function uid(){return Math.random().toString(36).slice(2,8);}
 function fmtDate(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
@@ -256,10 +265,22 @@ function migrateDates(st){
     day.date=fmtDate(fromISO(day.iso));
   });
 }
-function setDayDate(v){if(!v)return;const day=getDay();day.iso=v;day.date=fmtDate(fromISO(v));render();}
+function todayISO(){return isoOf(new Date());}
+// Keep workouts in real date order (oldest left, newest right) and keep the same one selected.
+function sortDays(){
+  const cur=S.days[S.activeDay];
+  S.days.sort((a,b)=>String(a.iso||'').localeCompare(String(b.iso||'')));
+  const i=S.days.indexOf(cur);S.activeDay=i<0?Math.max(0,S.days.length-1):i;
+}
+// A workout takes the date you actually train: when an empty day gets its first exercise,
+// it is dated today, unless you picked its date yourself with the date picker.
+function stampToday(day){
+  if(day&&!(day.exercises||[]).length&&!day.dateSet){const t=new Date();day.iso=isoOf(t);day.date=fmtDate(t);}
+}
+function setDayDate(v){if(!v)return;const day=getDay();day.iso=v;day.date=fmtDate(fromISO(v));day.dateSet=true;sortDays();render();}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function getDay(){return S.days[S.activeDay]||S.days[0];}
-function render(){renderTabs();renderPanel();save();}
+function render(){sortDays();renderTabs();renderPanel();save();}
 
 function renderTabs(){
   const wrap=document.getElementById('day-tabs');
@@ -267,12 +288,15 @@ function renderTabs(){
   S.days.forEach((day,i)=>{
     const tab=document.createElement('div');
     tab.className='day-tab'+(i===S.activeDay?' active':'');
-    tab.innerHTML=`<div class="day-tab-label">Day</div><div class="day-tab-num">${i+1}</div><div class="day-tab-dot"></div>`;
+    const d=day.iso?fromISO(day.iso):new Date();
+    const isT=day.iso===todayISO();
+    tab.title=(day.name||'Workout')+' · '+fmtDate(d);
+    tab.innerHTML=`<div class="day-tab-label">${d.toLocaleDateString('en-US',{month:'short'})}</div><div class="day-tab-num">${d.getDate()}</div><div class="day-tab-wd">${isT?'Today':d.toLocaleDateString('en-US',{weekday:'short'})}</div>${(day.exercises||[]).length?'<div class="day-tab-dot"></div>':''}`;
     tab.onclick=()=>{S.activeDay=i;render();};
     wrap.appendChild(tab);
   });
   const add=document.createElement('button');
-  add.className='btn-add-day';add.title='Add day';add.textContent='+';
+  add.className='btn-add-day';add.title='Add today\'s workout';add.textContent='+';
   add.onclick=addDay;wrap.appendChild(add);
 }
 
@@ -285,7 +309,7 @@ function renderPanel(){
   const hdr=document.createElement('div');hdr.className='day-header';
   hdr.innerHTML=`
     <div class="day-header-left">
-      <div class="day-title">Day ${idx+1} — ${esc(day.name)}</div>
+      <div class="day-title">${esc(day.name)} <span style="color:var(--t2);font-weight:500;font-size:15px;">· ${esc(fromISO(day.iso||todayISO()).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))}</span></div>
       <label class="day-date-wrap">📅 Workout date <input type="date" class="day-date-inp" value="${esc(day.iso||'')}" onchange="setDayDate(this.value)"/></label>
     </div>
     <div class="day-header-right">
@@ -377,14 +401,16 @@ function renderPanel(){
 }
 
 function addDay(){
-  const n=S.days.length+1;
-  const d=new Date(); // new workout defaults to today; change it with the date picker
-  S.days.push({id:uid(),name:'Day '+n,iso:isoOf(d),date:fmtDate(d),notes:'',exercises:[]});
+  const t=todayISO();
+  const empty=S.days.findIndex(x=>x.iso===t&&!(x.exercises||[]).length);
+  if(empty>=0){S.activeDay=empty;render();return;}
+  const d=new Date(); // a new workout is dated today; pick another date with the date picker for an old one
+  S.days.push({id:uid(),name:'Workout',iso:isoOf(d),date:fmtDate(d),notes:'',exercises:[]});
   S.activeDay=S.days.length-1;render();
 }
 function openRename(idx){renamingDay=idx;document.getElementById('inp-rename').value=S.days[idx].name;openM('m-rename');setTimeout(()=>document.getElementById('inp-rename').focus(),80);}
 function doRename(){const v=document.getElementById('inp-rename').value.trim();if(!v)return;S.days[renamingDay].name=v;closeM('m-rename');render();}
-function openDelDay(idx){delDayId=idx;document.getElementById('del-day-label').textContent='Day '+(idx+1)+' ('+S.days[idx].name+')';openM('m-del-day');}
+function openDelDay(idx){delDayId=idx;document.getElementById('del-day-label').textContent=S.days[idx].name+' ('+(S.days[idx].date||'')+')';openM('m-del-day');}
 function doDelDay(){S.days.splice(delDayId,1);if(S.activeDay>=S.days.length)S.activeDay=Math.max(0,S.days.length-1);closeM('m-del-day');render();}
 function toggleNotes(){const a=document.getElementById('notes-area');a.classList.toggle('open');}
 function day_notes(v){getDay().notes=v;}
@@ -393,7 +419,7 @@ function addEx(){
   const muscle=document.getElementById('new-ex-muscle').value.trim()||'';
   const reps=parseInt(document.getElementById('new-ex-reps').value)||10;
   const weight=parseFloat(document.getElementById('new-ex-weight').value)||0;
-  getDay().exercises.push({name,muscle,sets:[{reps,weight,done:false}]});render();
+  stampToday(getDay());getDay().exercises.push({name,muscle,sets:[{reps,weight,done:false}]});render();
 }
 function delEx(ei){getDay().exercises.splice(ei,1);render();}
 function addSet(ei){
@@ -418,7 +444,7 @@ function loadTemplate(type){
     back:[{name:'Deadlift',muscle:'Back',sets:[{reps:5,weight:120,done:false},{reps:5,weight:120,done:false},{reps:3,weight:130,done:false}]},{name:'Lat Pulldown',muscle:'Back',sets:[{reps:10,weight:60,done:false},{reps:10,weight:60,done:false},{reps:8,weight:65,done:false}]},{name:'Seated Row',muscle:'Back',sets:[{reps:10,weight:55,done:false},{reps:10,weight:55,done:false},{reps:8,weight:60,done:false}]}],
   };
   const names={push:'Push Day',pull:'Pull Day',legs:'Legs Day',chest:'Chest Only',back:'Back Only'};
-  getDay().exercises=templates[type];
+  stampToday(getDay());getDay().exercises=templates[type];
   getDay().name=names[type];
   render();
 }
