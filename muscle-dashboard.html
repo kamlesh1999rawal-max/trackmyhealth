@@ -112,6 +112,23 @@ tr:last-child td{border-bottom:none;}
 .empty-msg{color:var(--t3);font-size:0.82rem;text-align:center;padding:1rem 0;}
 @media(max-width:900px){.sidebar{display:none;}.main{margin-left:0;}.stats-row{grid-template-columns:repeat(2,1fr);}.mid-grid,.bot-grid,.data-grid,.widget-grid{grid-template-columns:1fr;}}
 </style>
+<style id="premium-theme">
+/* Premium theme: obsidian black with a soft violet + gold glow and gold-tinted edges */
+:root{
+  --bg:#09090d;--sidebar:#0c0c12;--card:#14141c;--card2:#1b1b25;
+  --border:rgba(212,175,95,0.14);
+}
+body{
+  background:
+    radial-gradient(1100px 620px at 85% -12%,rgba(124,58,237,.20),transparent 62%),
+    radial-gradient(900px 520px at -12% 108%,rgba(212,175,95,.11),transparent 60%),
+    linear-gradient(180deg,#0b0b11 0%,#08080b 100%);
+  background-color:#09090d;
+  background-attachment:fixed;
+}
+.sidebar{background:linear-gradient(180deg,#0e0e15 0%,#0a0a0f 100%);border-right-color:rgba(212,175,95,.14);}
+.card,.stat-card{box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.35);}
+</style>
 </head>
 <body>
 <div class="app">
@@ -238,9 +255,9 @@ tr:last-child td{border-bottom:none;}
         </div>
       </div>
       <div class="card">
-        <div class="card-hdr"><div class="card-title">AI Coach Insights</div><a href="ai-coach.html" class="card-link">View ›</a></div>
+        <div class="card-hdr"><div class="card-title">Coach Insights</div><a href="goals.html" class="card-link">Goals ›</a></div>
         <div id="insights-list"></div>
-        <div style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);font-size:0.78rem;color:var(--purple-l);text-align:center;cursor:pointer;" onclick="window.location.href='ai-coach.html'">View AI Coach →</div>
+        <div style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);font-size:0.78rem;color:var(--purple-l);text-align:center;cursor:pointer;" onclick="window.location.href='goals.html'">View your goals →</div>
       </div>
     </div>
 
@@ -349,6 +366,185 @@ function renderWorkoutWidgets(){
 }
 
 renderWorkoutWidgets();
+
+// ----- Weight: latest Body Measurements entry, else the weight from your profile -----
+function renderWeight(){
+  const valEl=document.getElementById('s-weight'),chEl=document.getElementById('s-weight-change');
+  let entries=[];
+  try{entries=JSON.parse(localStorage.getItem('mt_measurements_v1')||'[]')||[];}catch(e){}
+  const withW=entries.filter(e=>e&&e.weight!==undefined&&e.weight!==''&&!isNaN(parseFloat(e.weight)))
+    .sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+  let w=null,prev=null,src='';
+  if(withW.length){
+    w=parseFloat(withW[withW.length-1].weight);
+    if(withW.length>1)prev=parseFloat(withW[withW.length-2].weight);
+    src='Body Measurements';
+  }else{
+    try{
+      const u=JSON.parse(localStorage.getItem('tmh_user')||localStorage.getItem('muscletrack_user')||'{}')||{};
+      if(u.weight&&!isNaN(parseFloat(u.weight))){w=parseFloat(u.weight);src='profile';}
+    }catch(e){}
+  }
+  if(w===null){
+    valEl.innerHTML='— <span>kg</span>';
+    chEl.innerHTML='<a href="body-measurements.html" style="color:inherit;">Log your weight →</a>';
+    return;
+  }
+  valEl.innerHTML=esc(Math.round(w*10)/10)+' <span>kg</span>';
+  if(prev!==null){
+    const d=Math.round((w-prev)*10)/10;
+    chEl.textContent=(d>0?'+':'')+d+' kg since last entry';
+    chEl.style.color=d===0?'var(--t3)':'var(--t2)';
+  }else{
+    chEl.textContent=src==='profile'?'From your profile':'First entry';
+  }
+}
+renderWeight();
+
+// ===== Shared helpers for the widgets below =====
+function readJSON(k,fb){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?fb:v;}catch(e){return fb;}}
+function $id(i){return document.getElementById(i);}
+function r1(n){return Math.round((n||0)*10)/10;}
+function pct(v,g){return g>0?Math.min(100,Math.round(v/g*100)):0;}
+const USER=readJSON('tmh_user',null)||readJSON('muscletrack_user',{})||{};
+const TARGET={cal:+USER.targetCal||2200,p:+USER.proteinG||150,c:+USER.carbsG||250,f:+USER.fatG||70};
+
+// ===== Nutrition: Calories, Protein, macro ring (from Nutrition Tracker) =====
+function nutritionDay(){
+  const st=readJSON('mt_nut_v4',null);
+  if(!st||!Array.isArray(st.days)||!st.days.length)return null;
+  let d=st.days[st.activeDay]||st.days[0];
+  if(!(d.entries||[]).length){const withData=st.days.filter(x=>(x.entries||[]).length);if(withData.length)d=withData[withData.length-1];}
+  const t=(d.entries||[]).reduce((a,e)=>({cal:a.cal+(+e.calories||0),p:a.p+(+e.protein||0),c:a.c+(+e.carbs||0),f:a.f+(+e.fat||0)}),{cal:0,p:0,c:0,f:0});
+  return{name:d.name||'Today',count:(d.entries||[]).length,t};
+}
+function renderNutrition(){
+  const n=nutritionDay();
+  $id('s-cal-goal').textContent='Goal: '+TARGET.cal+' kcal';
+  $id('s-protein-goal').textContent='Goal: '+TARGET.p+'g';
+  if(!n||!n.count){
+    $id('donut-ring').style.background='conic-gradient(rgba(255,255,255,.07) 0 100%)';
+    $id('leg-p').textContent='Protein: —';$id('leg-c').textContent='Carbs: —';$id('leg-f').textContent='Fat: —';
+    return;
+  }
+  const t=n.t;
+  $id('s-cal').innerHTML=Math.round(t.cal)+' <span>kcal</span>';
+  $id('s-cal-bar').style.width=pct(t.cal,TARGET.cal)+'%';
+  $id('s-cal-goal').textContent=Math.round(t.cal)+' / '+TARGET.cal+' kcal · '+n.name;
+  $id('s-protein').innerHTML=r1(t.p)+' <span>g</span>';
+  $id('s-protein-bar').style.width=pct(t.p,TARGET.p)+'%';
+  $id('s-protein-goal').textContent=r1(t.p)+' / '+TARGET.p+'g goal';
+  $id('donut-cal').textContent=Math.round(t.cal);
+  const pk=t.p*4,ck=t.c*4,fk=t.f*9,tot=pk+ck+fk;
+  if(tot>0){
+    const a=pk/tot*100,b=a+ck/tot*100;
+    $id('donut-ring').style.background=`conic-gradient(var(--green) 0 ${a}%,var(--purple-l) ${a}% ${b}%,var(--orange) ${b}% 100%)`;
+  }
+  $id('leg-p').textContent=`Protein: ${r1(t.p)}g (${tot?Math.round(pk/tot*100):0}%)`;
+  $id('leg-c').textContent=`Carbs: ${r1(t.c)}g (${tot?Math.round(ck/tot*100):0}%)`;
+  $id('leg-f').textContent=`Fat: ${r1(t.f)}g (${tot?Math.round(fk/tot*100):0}%)`;
+}
+
+// ===== Recovery & sleep (from Recovery Tracker) =====
+function latestRecovery(){
+  const all=readJSON('mt_recovery_v1',{});
+  const keys=Object.keys(all||{}).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+  if(!keys.length)return null;
+  const e=all[keys[keys.length-1]];e.date=keys[keys.length-1];return e;
+}
+function localISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function whenLabel(iso){
+  const t=new Date(),y=new Date();y.setDate(t.getDate()-1);
+  if(iso===localISO(t))return 'today';if(iso===localISO(y))return 'yesterday';
+  const [Y,M,D]=iso.split('-').map(Number);return new Date(Y,M-1,D).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+function renderRecovery(){
+  const e=latestRecovery();
+  if(!e)return;
+  const when=whenLabel(e.date);
+  if(!isNaN(+e.sleep))$id('s-sleep').innerHTML=r1(e.sleep)+' <span>h</span>';
+  const s=Math.round(+e.score||0);
+  const col=s>=8?'#10b981':s>=6?'#f59e0b':'#ef4444';
+  const lbl=s>=8?'Fully recovered':s>=6?'Moderate':s>=4?'Needs rest':'Poor recovery';
+  $id('s-recovery').innerHTML=s+' <span>/10</span>';
+  $id('s-recovery-label').textContent=lbl+' · '+when;
+  $id('rec-score').textContent=s;
+  $id('rec-arc').setAttribute('stroke',col);
+  $id('rec-arc').setAttribute('stroke-dasharray',(s/10*314).toFixed(1)+' 314');
+  $id('rec-label').textContent=lbl;$id('rec-label').style.color=col;
+  const bits=[];
+  if(!isNaN(+e.sleep))bits.push(r1(e.sleep)+'h sleep');
+  if(!isNaN(+e.energy))bits.push('energy '+e.energy+'/10');
+  if(!isNaN(+e.water))bits.push(r1(e.water)+'L water');
+  $id('rec-sub').textContent='Logged '+when+(bits.length?' · '+bits.join(' · '):'');
+}
+
+// ===== Body measurements list =====
+function renderMeasurements(){
+  const F=[['weight','Weight','kg'],['fat','Body fat','%'],['chest','Chest','cm'],['waist','Waist','cm'],['hips','Hips','cm'],['larm','Left arm','cm'],['rarm','Right arm','cm'],['lthigh','Left thigh','cm'],['rthigh','Right thigh','cm'],['neck','Neck','cm'],['shoulders','Shoulders','cm']];
+  const list=(readJSON('mt_measurements_v1',[])||[]).filter(Boolean).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+  const box=$id('measurements-list');
+  if(!list.length){box.innerHTML='<div class="empty-msg">No measurements yet — <a href="body-measurements.html" style="color:var(--purple-l);">log your first</a></div>';return;}
+  const rows=F.map(([k,l,u])=>{
+    const has=list.filter(e=>e[k]!==undefined&&e[k]!==''&&!isNaN(parseFloat(e[k])));
+    if(!has.length)return '';
+    const v=parseFloat(has[has.length-1][k]),p=has.length>1?parseFloat(has[has.length-2][k]):null;
+    let ch='';
+    if(p!==null){const d=r1(v-p);ch=` <span style="font-size:.72rem;color:var(--t3);">${d>0?'+':''}${d}</span>`;}
+    return `<div class="ritem"><span class="rname">${esc(l)}</span><span class="rval">${esc(r1(v))} ${u}${ch}</span></div>`;
+  }).filter(Boolean);
+  const last=list[list.length-1].date;
+  box.innerHTML=rows.slice(0,6).join('')+(last?`<div style="font-size:.7rem;color:var(--t3);margin-top:.5rem;">Last entry: ${esc(last)}</div>`:'');
+}
+
+// ===== Strength chart: your most-logged exercise, best weight per workout =====
+function renderStrength(){
+  const data=loadWorkouts();
+  const days=((data&&data.days)||[]).filter(d=>(d.exercises||[]).length)
+    .sort((a,b)=>String(a.iso||'').localeCompare(String(b.iso||'')));
+  const area=$id('strength-chart-area');
+  const counts={};
+  days.forEach(d=>d.exercises.forEach(ex=>{if(ex.sets.some(s=>+s.weight>0))counts[ex.name]=(counts[ex.name]||0)+1;}));
+  const name=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
+  if(!name){area.innerHTML='<div class="empty-msg">Log weights in the Workout Tracker to see your strength trend</div>';return;}
+  const pts=[];
+  days.forEach(d=>{const ex=d.exercises.find(x=>x.name===name);if(!ex)return;const best=Math.max(0,...ex.sets.map(s=>+s.weight||0));if(best>0)pts.push({lbl:d.date||d.name,v:best});});
+  const first=pts[0].v,bestAll=Math.max(...pts.map(p=>p.v)),diff=r1(bestAll-first);
+  $id('str-start').textContent=first+' kg';
+  $id('str-best').textContent=bestAll+' kg';
+  $id('str-progress').textContent=(diff>0?'+':'')+diff+' kg';
+  const W=320,H=130,pad=14,lo=Math.min(...pts.map(p=>p.v)),hi=Math.max(...pts.map(p=>p.v)),span=hi-lo||1;
+  const xy=pts.map((p,i)=>[pts.length===1?W/2:pad+i*(W-2*pad)/(pts.length-1),H-pad-(p.v-lo)/span*(H-2*pad)]);
+  const line=xy.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
+  area.innerHTML=`<div style="font-size:.78rem;color:var(--t2);margin-bottom:6px;">${esc(name)} · best set per workout</div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:130px;display:block;" preserveAspectRatio="none" role="img" aria-label="${esc(name)} strength trend">
+      <path d="${line} L${xy[xy.length-1][0]} ${H} L${xy[0][0]} ${H} Z" fill="rgba(124,58,237,.15)"/>
+      <path d="${line}" fill="none" stroke="#a78bfa" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+      ${xy.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="#a78bfa"><title>${esc(pts[i].lbl)}: ${pts[i].v} kg</title></circle>`).join('')}
+    </svg>`;
+}
+
+// ===== Coach insights: simple tips from what you've logged =====
+function renderInsights(){
+  const tips=[];
+  const n=nutritionDay(),r=latestRecovery();
+  if(n&&n.count){
+    const p=n.t.p;
+    if(p<TARGET.p*0.8)tips.push(['🥩',`Protein is at ${r1(p)}g of ${TARGET.p}g. Add a protein-rich meal or shake.`]);
+    else tips.push(['✅',`Protein on track: ${r1(p)}g of ${TARGET.p}g.`]);
+    if(n.t.cal>TARGET.cal*1.1)tips.push(['🔥',`Calories are ${Math.round(n.t.cal-TARGET.cal)} kcal over your target.`]);
+  }else tips.push(['🥗','No meals logged yet. Log food in the Nutrition Tracker to track your macros.']);
+  if(r){
+    if(+r.sleep<7)tips.push(['🌙',`Only ${r1(r.sleep)}h sleep. Aim for 7–9h to recover and grow.`]);
+    if(+r.score<6)tips.push(['🧘','Recovery is low. Consider a lighter session or rest day.']);
+    else if(+r.score>=8)tips.push(['💪','Recovery is high. A good day to push for a PR.']);
+  }else tips.push(['🔄','Log sleep and energy in the Recovery Tracker to get a recovery score.']);
+  const m=(readJSON('mt_measurements_v1',[])||[]).filter(e=>e&&!isNaN(parseFloat(e.weight))).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  if(m.length>1){const d=r1(m[m.length-1].weight-m[0].weight);tips.push(['⚖️',`Weight ${d>0?'up':d<0?'down':'unchanged'}${d?' '+Math.abs(d)+' kg':''} since your first entry.`]);}
+  $id('insights-list').innerHTML=tips.slice(0,4).map(([i,t])=>`<div class="insight"><div>${i}</div><div style="font-size:.8rem;color:var(--t2);line-height:1.5;">${esc(t)}</div></div>`).join('');
+}
+
+[renderNutrition,renderRecovery,renderMeasurements,renderStrength,renderInsights].forEach(f=>{try{f();}catch(e){console.error(f.name,e);}});
 </script>
 </body>
 </html>

@@ -42,7 +42,7 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 .form-field input,.form-field select,.form-field textarea{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--t1);font-size:13px;padding:9px 12px;outline:none;font-family:'Inter',sans-serif;transition:border-color .2s;}
 .form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--accent);}
 .form-field input::placeholder,.form-field textarea::placeholder{color:var(--t2);}
-.form-field select option{background:#1a2250;}
+.form-field select option{background:#14141c;}
 .form-field textarea{resize:none;height:70px;}
 .upload-drop{border:2px dashed rgba(108,99,255,.4);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:200px;cursor:pointer;transition:all .2s;background:rgba(108,99,255,.05);position:relative;}
 .upload-drop:hover{border-color:var(--accent);background:rgba(108,99,255,.12);}
@@ -103,6 +103,23 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 .empty-state p{font-size:14px;}
 .save-toast{position:fixed;bottom:24px;right:24px;background:var(--green);color:#fff;font-size:13px;font-weight:600;padding:10px 20px;border-radius:10px;display:none;z-index:999;}
 @media(max-width:700px){.sidebar{display:none;}.main{padding:16px;}.upload-grid{grid-template-columns:1fr;}.photos-grid{grid-template-columns:repeat(2,1fr);}.compare-grid{grid-template-columns:1fr;}}
+</style>
+<style id="premium-theme">
+/* Premium theme: obsidian black with a soft violet + gold glow and gold-tinted edges */
+:root{
+  --bg:#09090d;--sidebar:#0c0c12;--card:#14141c;--card2:#1b1b25;
+  --border:rgba(212,175,95,0.14);
+}
+body{
+  background:
+    radial-gradient(1100px 620px at 85% -12%,rgba(124,58,237,.20),transparent 62%),
+    radial-gradient(900px 520px at -12% 108%,rgba(212,175,95,.11),transparent 60%),
+    linear-gradient(180deg,#0b0b11 0%,#08080b 100%);
+  background-color:#09090d;
+  background-attachment:fixed;
+}
+.sidebar{background:linear-gradient(180deg,#0e0e15 0%,#0a0a0f 100%);border-right-color:rgba(212,175,95,.14);}
+.card,.stat-card{box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.35);}
 </style>
 </head>
 <body>
@@ -220,7 +237,7 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 </div>
 
 <div id="compare-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:400;align-items:center;justify-content:center;">
-  <div style="background:#1a2250;border:1px solid rgba(108,99,255,.4);border-radius:16px;padding:24px;width:600px;max-width:95vw;max-height:80vh;overflow-y:auto;">
+  <div style="background:#14141c;border:1px solid rgba(108,99,255,.4);border-radius:16px;padding:24px;width:600px;max-width:95vw;max-height:80vh;overflow-y:auto;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
       <h3 style="font-size:16px;font-weight:700;">Select Photo</h3>
       <button id="compare-modal-close" style="background:none;border:none;color:var(--t2);font-size:20px;cursor:pointer;">✕</button>

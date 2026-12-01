@@ -67,7 +67,7 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 .food-input:focus{border-color:var(--accent);}
 .food-input::placeholder{color:var(--t2);}
 .meal-select{background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--t1);font-size:13px;padding:12px 14px;outline:none;cursor:pointer;font-family:'Inter',sans-serif;}
-.meal-select option{background:#1a2250;}
+.meal-select option{background:#14141c;}
 .btn-search{background:var(--accent);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:600;padding:12px 22px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:all .2s;white-space:nowrap;font-family:'Inter',sans-serif;}
 .btn-search:hover{filter:brightness(1.1);}
 .btn-search:disabled{opacity:.5;cursor:not-allowed;}
@@ -156,6 +156,23 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 @keyframes spin{to{transform:rotate(360deg);}}
 .save-toast{position:fixed;bottom:24px;right:24px;background:var(--green);color:#fff;font-size:13px;font-weight:600;padding:10px 20px;border-radius:10px;display:none;z-index:999;}
 @media(max-width:700px){.sidebar{display:none;}.main{padding:16px;}.goal-row{grid-template-columns:repeat(2,1fr);}.food-cards{grid-template-columns:1fr;}.manual-grid{grid-template-columns:1fr 1fr;}}
+</style>
+<style id="premium-theme">
+/* Premium theme: obsidian black with a soft violet + gold glow and gold-tinted edges */
+:root{
+  --bg:#09090d;--sidebar:#0c0c12;--card:#14141c;--card2:#1b1b25;
+  --border:rgba(212,175,95,0.14);
+}
+body{
+  background:
+    radial-gradient(1100px 620px at 85% -12%,rgba(124,58,237,.20),transparent 62%),
+    radial-gradient(900px 520px at -12% 108%,rgba(212,175,95,.11),transparent 60%),
+    linear-gradient(180deg,#0b0b11 0%,#08080b 100%);
+  background-color:#09090d;
+  background-attachment:fixed;
+}
+.sidebar{background:linear-gradient(180deg,#0e0e15 0%,#0a0a0f 100%);border-right-color:rgba(212,175,95,.14);}
+.card,.stat-card{box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.35);}
 </style>
 </head>
 <body>
@@ -256,7 +273,10 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 
 <script>
 const NKEY='mt_nut_v4';
-const GOALS={calories:2200,protein:150,carbs:250,fat:70,fiber:30};
+const GOALS=(()=>{const g={calories:2200,protein:150,carbs:250,fat:70,fiber:30};
+  try{const u=JSON.parse(localStorage.getItem('tmh_user')||localStorage.getItem('muscletrack_user')||'{}')||{};
+    if(+u.targetCal)g.calories=+u.targetCal;if(+u.proteinG)g.protein=+u.proteinG;if(+u.carbsG)g.carbs=+u.carbsG;if(+u.fatG)g.fat=+u.fatG;}catch(e){}
+  return g;})();
 let previewFoods=[];
 
 function getState(){
