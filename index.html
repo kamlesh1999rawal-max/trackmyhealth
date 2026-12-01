@@ -119,7 +119,17 @@ footer{padding:32px 5%;border-top:1px solid var(--border);display:flex;align-ite
 .hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
 .hero-btn2{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);color:var(--t1);border:1px solid rgba(212,175,95,.35);border-radius:12px;padding:16px 30px;font-size:16px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;}
 .hero-btn2:hover{border-color:#d4af5f;color:#f3d48a;transform:translateY(-2px);}
-.guide-section{padding:80px 5%;scroll-margin-top:64px;}
+.gm-bg{position:fixed;inset:0;z-index:300;background:rgba(5,5,9,.78);backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;padding:4vh 3vw;overflow-y:auto;}
+.gm-bg[hidden]{display:none;}
+.gm{position:relative;width:100%;max-width:1140px;background:#0d0d13;border:1px solid rgba(212,175,95,.22);border-radius:22px;padding:44px 28px 28px;box-shadow:0 40px 100px rgba(0,0,0,.6);animation:gmIn .25s ease;}
+.gm .section-sub{margin-bottom:28px;}
+.gm-close{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--t1);font-size:18px;cursor:pointer;}
+.gm-close:hover{border-color:#d4af5f;color:#f3d48a;}
+.gm-close:focus-visible{outline:2px solid #d4af5f;outline-offset:2px;}
+body.gm-open{overflow:hidden;}
+@keyframes gmIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(max-width:600px){.gm-bg{padding:0;}.gm{border-radius:0;min-height:100%;padding:56px 16px 20px;}}
+@media(prefers-reduced-motion:reduce){.gm{animation:none;}}
 .guide{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;max-width:1100px;margin:0 auto;}
 .g-tabs{display:flex;flex-direction:column;gap:6px;}
 .g-tab{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;padding:11px 14px;color:var(--t2);font:500 14px 'Inter',sans-serif;cursor:pointer;transition:all .2s;min-height:44px;}
@@ -184,7 +194,6 @@ body{
     <div class="nav-links">
       <a href="#features">Features</a>
       <a href="#how">Getting started</a>
-<a href="#guide">Guide</a>
       <a href="#privacy">Privacy</a>
     </div>
     <div class="nav-actions"><button class="nav-how" id="nav-how-btn">How it works</button><button class="nav-cta" id="nav-start-btn">Start Free →</button></div>
@@ -330,15 +339,18 @@ body{
 </section>
 
 <!-- PAGE-BY-PAGE GUIDE -->
-<section class="guide-section" id="guide">
+<div class="gm-bg" id="guide" role="dialog" aria-modal="true" aria-labelledby="gm-title" hidden>
+<section class="gm">
+  <button class="gm-close" id="gm-close" aria-label="Close guide">✕</button>
   <div class="section-badge">Page by page</div>
-  <h2 class="section-title">How each page works</h2>
+  <h2 class="section-title" id="gm-title">How each page works</h2>
   <p class="section-sub">A quick walk through every part of TrackMyHealth, from the Workout Tracker to Settings.</p>
   <div class="guide">
     <div class="g-tabs" id="g-tabs" role="tablist" aria-label="Pages"></div>
     <div class="g-panel" id="g-panel" role="tabpanel" aria-live="polite"></div>
   </div>
 </section>
+</div>
 
 <!-- PRIVACY -->
 <section class="privacy-section" id="privacy">
@@ -676,7 +688,7 @@ document.getElementById('modal').addEventListener('click',e=>{
       <div class="g-tip">💡 ${g.tip}</div>
       <div class="g-foot"><a class="g-open" href="${g.href}">Open ${g.name} →</a>
       <button class="g-next" id="g-next">Next: ${nx.icon} ${nx.name} ›</button></div>`;
-    document.getElementById('g-next').addEventListener('click',()=>{show(cur+1,true);document.getElementById('guide').scrollIntoView({behavior:'smooth'});});
+    document.getElementById('g-next').addEventListener('click',()=>{show(cur+1,true);document.getElementById('guide').scrollTo({top:0,behavior:'smooth'});});
     const t=document.getElementById('gt-'+cur);
     if(focus)t.focus({preventScroll:true});
     if(tabs.scrollWidth>tabs.clientWidth)tabs.scrollTo({left:t.offsetLeft-tabs.offsetLeft-12,behavior:'smooth'});
@@ -687,9 +699,14 @@ document.getElementById('modal').addEventListener('click',e=>{
     if(['ArrowUp','ArrowLeft'].includes(e.key)){e.preventDefault();show(cur-1,true);}
   });
   show(0);
-  const goGuide=()=>{document.getElementById('guide').scrollIntoView({behavior:'smooth'});};
-  document.getElementById('nav-how-btn').addEventListener('click',goGuide);
-  document.getElementById('hero-how-btn').addEventListener('click',goGuide);
+  const gm=document.getElementById('guide');let opener=null;
+  function openGuide(e){opener=e.currentTarget;show(0);gm.hidden=false;document.body.classList.add('gm-open');gm.scrollTop=0;document.getElementById('gm-close').focus();}
+  function closeGuide(){gm.hidden=true;document.body.classList.remove('gm-open');if(opener)opener.focus();}
+  document.getElementById('nav-how-btn').addEventListener('click',openGuide);
+  document.getElementById('hero-how-btn').addEventListener('click',openGuide);
+  document.getElementById('gm-close').addEventListener('click',closeGuide);
+  gm.addEventListener('click',e=>{if(e.target===gm)closeGuide();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gm.hidden)closeGuide();});
 }
 </script>
 </body>
