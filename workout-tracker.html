@@ -67,7 +67,8 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 .notes-area.open{display:block;}
 .notes-area textarea{width:100%;background:transparent;border:none;color:var(--t2);font-size:13px;resize:none;outline:none;min-height:70px;font-family:'Inter',sans-serif;}
 .notes-area textarea::placeholder{color:rgba(123,138,184,.5);}
-.ex-table-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px;}
+.ex-table-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:visible;margin-bottom:16px;}
+.ex-table-wrap>:first-child{border-radius:12px 12px 0 0;}.ex-table-wrap>:last-child{border-radius:0 0 12px 12px;}
 .ex-table-head{display:grid;grid-template-columns:1fr 60px 80px 90px 50px 36px;padding:10px 16px;border-bottom:1px solid var(--border);}
 .ex-table-head span{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--t2);}
 .ex-group{border-bottom:1px solid var(--border);}
@@ -103,7 +104,11 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 .ex-suggest{display:none;position:absolute;top:100%;left:0;right:0;margin-top:4px;background:var(--card2);border:1px solid var(--border);border-radius:8px;max-height:220px;overflow-y:auto;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.35);}
 .ex-suggest.show{display:block;}
 .ex-suggest-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;font-size:13px;color:var(--t1);cursor:pointer;}
-.ex-suggest-item:hover{background:rgba(108,99,255,.18);}
+.ex-suggest-item:hover,.ex-suggest-item.on{background:rgba(108,99,255,.18);}
+.ex-suggest-item b{color:#c4b5fd;font-weight:700;}
+.ex-suggest-head{padding:6px 12px 4px;font-size:10px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;}
+.ex-suggest-empty{padding:10px 12px;font-size:12px;color:var(--t2);}
+.ex-suggest-item{min-height:40px;}
 .ex-suggest-muscle{font-size:11px;color:var(--t2);}
 .btn-add-ex{background:var(--green);border:none;border-radius:6px;color:#fff;font-size:18px;font-weight:700;padding:5px 10px;cursor:pointer;line-height:1;}
 .btn-add-ex:hover{filter:brightness(1.1);}
@@ -135,7 +140,7 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 .mbtn-ok:hover{filter:brightness(1.1);}
 .mbtn-red{background:var(--red);}
 @media(max-width:900px){.day-side{display:none;}}
-@media(max-width:680px){.sidebar{display:none;}.main{padding:16px;}.ex-table-head{display:none;}.set-row{grid-template-columns:auto 1fr 1fr 1fr auto auto;gap:6px;}.add-ex-row{grid-template-columns:1fr 1fr;}.day-panel{flex-direction:column;}}
+@media(max-width:680px){.sidebar{display:none;}.main{padding:16px;}.ex-table-head{display:none;}.set-row{grid-template-columns:auto 1fr 1fr 1fr auto auto;gap:6px;}.add-ex-row{grid-template-columns:1fr 1fr;}.ex-name-wrap{grid-column:1/-1;}.day-panel{flex-direction:column;}}
 </style>
 <style id="premium-theme">
 /* Premium theme: obsidian black with a soft violet + gold glow and gold-tinted edges */
@@ -361,7 +366,7 @@ function renderPanel(){
   });
   const aer=document.createElement('div');aer.className='add-ex-row';
   aer.innerHTML=`
-    <input id="new-ex-name" placeholder="Exercise name (e.g. Bench Press)" maxlength="50"/>
+    <div class="ex-name-wrap"><input id="new-ex-name" placeholder="Type to search, e.g. be…" maxlength="50" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ex-suggest"/><div class="ex-suggest" id="ex-suggest" role="listbox"></div></div>
     <input id="new-ex-muscle" placeholder="Muscle group"/>
     <input id="new-ex-reps" type="number" placeholder="Reps" min="1" value="10"/>
     <input id="new-ex-weight" type="number" placeholder="kg" min="0" step="0.5" value="0"/>
@@ -369,6 +374,7 @@ function renderPanel(){
     <button class="btn-add-ex" onclick="addEx()">+</button>
   `;
   table.appendChild(aer);
+  setupExSuggest(aer);
   left.appendChild(table);
   wrap.appendChild(left);
   const right=document.createElement('div');right.className='day-side';
@@ -414,6 +420,109 @@ function openDelDay(idx){delDayId=idx;document.getElementById('del-day-label').t
 function doDelDay(){S.days.splice(delDayId,1);if(S.activeDay>=S.days.length)S.activeDay=Math.max(0,S.days.length-1);closeM('m-del-day');render();}
 function toggleNotes(){const a=document.getElementById('notes-area');a.classList.toggle('open');}
 function day_notes(v){getDay().notes=v;}
+
+// ===== Exercise suggestions: type a few letters (e.g. "be") and pick from the list =====
+const EX_LIB=[
+ ['Bench Press','Chest'],['Incline Bench Press','Chest'],['Decline Bench Press','Chest'],['Close-Grip Bench Press','Triceps'],
+ ['Dumbbell Bench Press','Chest'],['Incline DB Press','Chest'],['Chest Press Machine','Chest'],['Push Ups','Chest'],['Dips','Chest'],
+ ['Cable Fly','Chest'],['Dumbbell Fly','Chest'],['Pec Deck','Chest'],['Cable Crossover','Chest'],
+ ['Deadlift','Back'],['Romanian Deadlift','Hamstrings'],['Sumo Deadlift','Back'],['Trap Bar Deadlift','Back'],
+ ['Pull Ups','Back'],['Chin Ups','Back'],['Lat Pulldown','Back'],['Close-Grip Lat Pulldown','Back'],['Barbell Row','Back'],
+ ['Bent-Over Row','Back'],['Pendlay Row','Back'],['Dumbbell Row','Back'],['Seated Row','Back'],['Cable Row','Back'],['T-Bar Row','Back'],
+ ['Straight-Arm Pulldown','Back'],['Face Pull','Shoulders'],['Back Extension','Lower Back'],['Good Morning','Hamstrings'],
+ ['Overhead Press','Shoulders'],['Military Press','Shoulders'],['Seated Dumbbell Press','Shoulders'],['Arnold Press','Shoulders'],
+ ['Lateral Raise','Shoulders'],['Cable Lateral Raise','Shoulders'],['Front Raise','Shoulders'],['Rear Delt Fly','Shoulders'],
+ ['Reverse Pec Deck','Shoulders'],['Upright Row','Shoulders'],['Shrugs','Traps'],['Dumbbell Shrugs','Traps'],
+ ['Bicep Curl','Biceps'],['Barbell Curl','Biceps'],['EZ-Bar Curl','Biceps'],['Dumbbell Curl','Biceps'],['Hammer Curl','Biceps'],
+ ['Preacher Curl','Biceps'],['Incline Dumbbell Curl','Biceps'],['Concentration Curl','Biceps'],['Cable Curl','Biceps'],['Bayesian Curl','Biceps'],
+ ['Tricep Pushdown','Triceps'],['Rope Pushdown','Triceps'],['Skull Crushers','Triceps'],['Overhead Tricep Extension','Triceps'],
+ ['Tricep Kickback','Triceps'],['Bench Dips','Triceps'],['Diamond Push Ups','Triceps'],
+ ['Wrist Curl','Forearms'],['Reverse Curl','Forearms'],['Farmer\'s Walk','Forearms'],
+ ['Squat','Quads'],['Back Squat','Quads'],['Front Squat','Quads'],['Goblet Squat','Quads'],['Hack Squat','Quads'],
+ ['Bulgarian Split Squat','Quads'],['Split Squat','Quads'],['Lunges','Quads'],['Walking Lunges','Quads'],['Step Ups','Quads'],
+ ['Leg Press','Quads'],['Leg Extension','Quads'],['Sissy Squat','Quads'],
+ ['Leg Curl','Hamstrings'],['Seated Leg Curl','Hamstrings'],['Lying Leg Curl','Hamstrings'],['Nordic Curl','Hamstrings'],
+ ['Hip Thrust','Glutes'],['Glute Bridge','Glutes'],['Cable Kickback','Glutes'],['Hip Abduction','Glutes'],['Hip Adduction','Adductors'],
+ ['Standing Calf Raise','Calves'],['Seated Calf Raise','Calves'],['Calf Press','Calves'],
+ ['Plank','Core'],['Side Plank','Core'],['Crunches','Core'],['Cable Crunch','Core'],['Hanging Leg Raise','Core'],['Leg Raise','Core'],
+ ['Russian Twist','Core'],['Ab Wheel Rollout','Core'],['Mountain Climbers','Core'],['Bicycle Crunch','Core'],
+ ['Running','Cardio'],['Treadmill','Cardio'],['Cycling','Cardio'],['Rowing Machine','Cardio'],['Elliptical','Cardio'],
+ ['Stair Climber','Cardio'],['Jump Rope','Cardio'],['Burpees','Cardio'],['Battle Ropes','Cardio'],['Kettlebell Swing','Full Body'],
+ ['Clean and Press','Full Body'],['Power Clean','Full Body'],['Thrusters','Full Body'],
+];
+// Your own exercises (from every workout you logged), with the last reps/kg you used
+function myExercises(){
+  const m=new Map();
+  S.days.slice().sort((a,b)=>String(a.iso||'').localeCompare(String(b.iso||''))).forEach(d=>(d.exercises||[]).forEach(ex=>{
+    if(!ex.name)return;const last=(ex.sets||[])[ex.sets.length-1]||{};
+    m.set(ex.name.toLowerCase(),{name:ex.name,muscle:ex.muscle||'',reps:last.reps,weight:last.weight});
+  }));
+  return m;
+}
+function exMatch(name,q){
+  const n=name.toLowerCase();
+  if(n.startsWith(q))return 0;                       // "be" -> Bench Press
+  if(n.split(/[\s-]+/).some(w=>w.startsWith(q)))return 1; // "be" -> Incline Bench Press, Bent-Over Row
+  if(q.length>=4&&n.includes(q))return 2;            // longer typing can match inside a word
+  return -1;
+}
+function exHighlight(name,q){
+  const i=name.toLowerCase().indexOf(q);
+  if(i<0)return esc(name);
+  return esc(name.slice(0,i))+'<b>'+esc(name.slice(i,i+q.length))+'</b>'+esc(name.slice(i+q.length));
+}
+function setupExSuggest(root){
+  const inp=root.querySelector('#new-ex-name'),box=root.querySelector('#ex-suggest');
+  const $f=id=>root.querySelector('#'+id);
+  if(!inp||!box)return;
+  let items=[],on=-1;
+  function close(){box.classList.remove('show');inp.setAttribute('aria-expanded','false');on=-1;}
+  function pick(it){
+    inp.value=it.name;
+    const mu=$f('new-ex-muscle');if(mu)mu.value=it.muscle||'';
+    if(it.reps)$f('new-ex-reps').value=it.reps;
+    if(it.weight!==undefined&&it.weight!=='')$f('new-ex-weight').value=it.weight;
+    close();
+    $f('new-ex-reps').focus();
+  }
+  function show(){
+    const q=inp.value.trim().toLowerCase();
+    if(!q){close();return;}
+    const mine=myExercises(),seen=new Set(),list=[];
+    mine.forEach(v=>{const r=exMatch(v.name,q);if(r>=0){list.push({...v,rank:r,mine:true});seen.add(v.name.toLowerCase());}});
+    EX_LIB.forEach(([name,muscle])=>{if(seen.has(name.toLowerCase()))return;const r=exMatch(name,q);if(r>=0)list.push({name,muscle,rank:r,mine:false});});
+    list.sort((a,b)=>(b.mine-a.mine)||(a.rank-b.rank)||a.name.localeCompare(b.name));
+    items=list.slice(0,12);on=items.length?0:-1;
+    if(!items.length){
+      box.innerHTML=`<div class="ex-suggest-empty">No match. Press + to add “${esc(inp.value.trim())}” as a new exercise.</div>`;
+    }else{
+      let html='',head='';
+      items.forEach((it,i)=>{
+        const h=it.mine?'Your exercises':'All exercises';
+        if(h!==head){html+=`<div class="ex-suggest-head">${h}</div>`;head=h;}
+        const extra=it.mine&&it.reps?` · last ${esc(it.reps)}×${esc(it.weight||0)}kg`:'';
+        html+=`<div class="ex-suggest-item${i===on?' on':''}" role="option" data-i="${i}"><span>${exHighlight(it.name,q)}</span><span class="ex-suggest-muscle">${esc(it.muscle||'')}${extra}</span></div>`;
+      });
+      box.innerHTML=html;
+    }
+    const wasOpen=box.classList.contains('show');
+    box.classList.add('show');inp.setAttribute('aria-expanded','true');
+    if(!wasOpen){const r=box.getBoundingClientRect();if(r.bottom>window.innerHeight)window.scrollBy({top:r.bottom-window.innerHeight+16,behavior:'smooth'});}
+  }
+  function mark(){box.querySelectorAll('.ex-suggest-item').forEach(el=>{const a=+el.dataset.i===on;el.classList.toggle('on',a);if(a)el.scrollIntoView({block:'nearest'});});}
+  inp.addEventListener('input',show);
+  inp.addEventListener('focus',()=>{if(inp.value.trim())show();});
+  inp.addEventListener('keydown',e=>{
+    const open=box.classList.contains('show')&&items.length;
+    if(e.key==='ArrowDown'&&open){e.preventDefault();on=(on+1)%items.length;mark();}
+    else if(e.key==='ArrowUp'&&open){e.preventDefault();on=(on-1+items.length)%items.length;mark();}
+    else if(e.key==='Enter'){e.preventDefault();if(open&&on>=0)pick(items[on]);else{close();addEx();}}
+    else if(e.key==='Escape'){close();}
+  });
+  // mousedown so the pick happens before the box loses focus
+  box.addEventListener('mousedown',e=>{const el=e.target.closest('.ex-suggest-item');if(!el)return;e.preventDefault();pick(items[+el.dataset.i]);});
+  inp.addEventListener('blur',()=>setTimeout(close,120));
+}
 function addEx(){
   const name=document.getElementById('new-ex-name').value.trim();if(!name)return;
   const muscle=document.getElementById('new-ex-muscle').value.trim()||'';
