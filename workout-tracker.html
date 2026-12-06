@@ -42,6 +42,8 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 .day-tab-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--t2);margin-bottom:2px;}
 .day-tab.active .day-tab-label{color:rgba(255,255,255,.7);}
 .day-tab-num{font-size:22px;font-weight:700;}
+.day-tab-wd{font-size:10px;color:var(--t2);margin-top:2px;}
+.day-tab.active .day-tab-wd{color:rgba(255,255,255,.8);}
 .day-tab-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);margin:4px auto 0;opacity:.6;}
 .day-tab.active .day-tab-dot{background:#fff;}
 .btn-add-day{width:72px;padding:12px 0;background:rgba(108,99,255,.1);border:1px dashed rgba(108,99,255,.4);border-radius:10px;color:var(--accent);font-size:20px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;}
@@ -65,7 +67,8 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 .notes-area.open{display:block;}
 .notes-area textarea{width:100%;background:transparent;border:none;color:var(--t2);font-size:13px;resize:none;outline:none;min-height:70px;font-family:'Inter',sans-serif;}
 .notes-area textarea::placeholder{color:rgba(123,138,184,.5);}
-.ex-table-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px;}
+.ex-table-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:visible;margin-bottom:16px;}
+.ex-table-wrap>:first-child{border-radius:12px 12px 0 0;}.ex-table-wrap>:last-child{border-radius:0 0 12px 12px;}
 .ex-table-head{display:grid;grid-template-columns:1fr 60px 80px 90px 50px 36px;padding:10px 16px;border-bottom:1px solid var(--border);}
 .ex-table-head span{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--t2);}
 .ex-group{border-bottom:1px solid var(--border);}
@@ -101,7 +104,11 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 .ex-suggest{display:none;position:absolute;top:100%;left:0;right:0;margin-top:4px;background:var(--card2);border:1px solid var(--border);border-radius:8px;max-height:220px;overflow-y:auto;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.35);}
 .ex-suggest.show{display:block;}
 .ex-suggest-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;font-size:13px;color:var(--t1);cursor:pointer;}
-.ex-suggest-item:hover{background:rgba(108,99,255,.18);}
+.ex-suggest-item:hover,.ex-suggest-item.on{background:rgba(108,99,255,.18);}
+.ex-suggest-item b{color:#c4b5fd;font-weight:700;}
+.ex-suggest-head{padding:6px 12px 4px;font-size:10px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;}
+.ex-suggest-empty{padding:10px 12px;font-size:12px;color:var(--t2);}
+.ex-suggest-item{min-height:40px;}
 .ex-suggest-muscle{font-size:11px;color:var(--t2);}
 .btn-add-ex{background:var(--green);border:none;border-radius:6px;color:#fff;font-size:18px;font-weight:700;padding:5px 10px;cursor:pointer;line-height:1;}
 .btn-add-ex:hover{filter:brightness(1.1);}
@@ -133,7 +140,7 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 .mbtn-ok:hover{filter:brightness(1.1);}
 .mbtn-red{background:var(--red);}
 @media(max-width:900px){.day-side{display:none;}}
-@media(max-width:680px){.sidebar{display:none;}.main{padding:16px;}.ex-table-head{display:none;}.set-row{grid-template-columns:auto 1fr 1fr 1fr auto auto;gap:6px;}.add-ex-row{grid-template-columns:1fr 1fr;}.day-panel{flex-direction:column;}}
+@media(max-width:680px){.sidebar{display:none;}.main{padding:16px;}.ex-table-head{display:none;}.set-row{grid-template-columns:auto 1fr 1fr 1fr auto auto;gap:6px;}.add-ex-row{grid-template-columns:1fr 1fr;}.ex-name-wrap{grid-column:1/-1;}.day-panel{flex-direction:column;}}
 </style>
 <style id="premium-theme">
 /* Premium theme: obsidian black with a soft violet + gold glow and gold-tinted edges */
@@ -190,7 +197,7 @@ body{
       <div class="topbar-sub">Log your exercises, weights &amp; sets — day by day.</div>
     </div>
     <div class="topbar-actions">
-      <button class="btn btn-outline" onclick="addDay()">+ Add New Day</button>
+      <button class="btn btn-outline" onclick="addDay()">+ Today's Workout</button>
       <button class="btn btn-accent" onclick="saveAll()">💾 Save All</button>
     </div>
   </div>
@@ -233,14 +240,21 @@ function load(){
       {name:'Overhead Press',muscle:'Shoulders',sets:[{reps:10,weight:50,done:false},{reps:10,weight:50,done:false},{reps:8,weight:55,done:false}]},
       {name:'Incline DB Press',muscle:'Chest',sets:[{reps:10,weight:28,done:false},{reps:10,weight:28,done:false},{reps:8,weight:30,done:false}]},
     ]},
-    {id:'d2',name:'Pull Day',iso:isoOf(addDays(new Date(),1)),date:fmtDate(addDays(new Date(),1)),notes:'',exercises:[]},
-    {id:'d3',name:'Legs Day',iso:isoOf(addDays(new Date(),2)),date:fmtDate(addDays(new Date(),2)),notes:'',exercises:[]},
   ]};
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(S));}
 function saveAll(){save();const b=document.querySelector('.btn-accent');b.textContent='✅ Saved!';setTimeout(()=>b.textContent='💾 Save All',1500);}
 
 let S=load(), renamingDay=null, delDayId=null;
+// Only real workouts get a date tab: drop empty days (no exercises, no notes) that aren't today.
+(function dropEmptyDays(){ // also selects today
+  const t=isoOf(new Date());
+  S.days=S.days.filter(d=>(d.exercises||[]).length||String(d.notes||'').trim()||d.iso===t);
+  // Open on today: today's workout is ready to log (it disappears tomorrow if you leave it empty).
+  let ti=S.days.findIndex(d=>d.iso===t);
+  if(ti<0){S.days.push({id:uid(),name:'Workout',iso:t,date:fmtDate(new Date()),notes:'',exercises:[]});ti=S.days.length-1;}
+  S.activeDay=ti;
+})();
 
 function uid(){return Math.random().toString(36).slice(2,8);}
 function fmtDate(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
@@ -256,10 +270,22 @@ function migrateDates(st){
     day.date=fmtDate(fromISO(day.iso));
   });
 }
-function setDayDate(v){if(!v)return;const day=getDay();day.iso=v;day.date=fmtDate(fromISO(v));render();}
+function todayISO(){return isoOf(new Date());}
+// Keep workouts in real date order (oldest left, newest right) and keep the same one selected.
+function sortDays(){
+  const cur=S.days[S.activeDay];
+  S.days.sort((a,b)=>String(a.iso||'').localeCompare(String(b.iso||'')));
+  const i=S.days.indexOf(cur);S.activeDay=i<0?Math.max(0,S.days.length-1):i;
+}
+// A workout takes the date you actually train: when an empty day gets its first exercise,
+// it is dated today, unless you picked its date yourself with the date picker.
+function stampToday(day){
+  if(day&&!(day.exercises||[]).length&&!day.dateSet){const t=new Date();day.iso=isoOf(t);day.date=fmtDate(t);}
+}
+function setDayDate(v){if(!v)return;const day=getDay();day.iso=v;day.date=fmtDate(fromISO(v));day.dateSet=true;sortDays();render();}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function getDay(){return S.days[S.activeDay]||S.days[0];}
-function render(){renderTabs();renderPanel();save();}
+function render(){sortDays();renderTabs();renderPanel();save();}
 
 function renderTabs(){
   const wrap=document.getElementById('day-tabs');
@@ -267,12 +293,15 @@ function renderTabs(){
   S.days.forEach((day,i)=>{
     const tab=document.createElement('div');
     tab.className='day-tab'+(i===S.activeDay?' active':'');
-    tab.innerHTML=`<div class="day-tab-label">Day</div><div class="day-tab-num">${i+1}</div><div class="day-tab-dot"></div>`;
+    const d=day.iso?fromISO(day.iso):new Date();
+    const isT=day.iso===todayISO();
+    tab.title=(day.name||'Workout')+' · '+fmtDate(d);
+    tab.innerHTML=`<div class="day-tab-label">${d.toLocaleDateString('en-US',{month:'short'})}</div><div class="day-tab-num">${d.getDate()}</div><div class="day-tab-wd">${isT?'Today':d.toLocaleDateString('en-US',{weekday:'short'})}</div>${(day.exercises||[]).length?'<div class="day-tab-dot"></div>':''}`;
     tab.onclick=()=>{S.activeDay=i;render();};
     wrap.appendChild(tab);
   });
   const add=document.createElement('button');
-  add.className='btn-add-day';add.title='Add day';add.textContent='+';
+  add.className='btn-add-day';add.title='Add today\'s workout';add.textContent='+';
   add.onclick=addDay;wrap.appendChild(add);
 }
 
@@ -285,7 +314,7 @@ function renderPanel(){
   const hdr=document.createElement('div');hdr.className='day-header';
   hdr.innerHTML=`
     <div class="day-header-left">
-      <div class="day-title">Day ${idx+1} — ${esc(day.name)}</div>
+      <div class="day-title">${esc(day.name)} <span style="color:var(--t2);font-weight:500;font-size:15px;">· ${esc(fromISO(day.iso||todayISO()).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))}</span></div>
       <label class="day-date-wrap">📅 Workout date <input type="date" class="day-date-inp" value="${esc(day.iso||'')}" onchange="setDayDate(this.value)"/></label>
     </div>
     <div class="day-header-right">
@@ -337,7 +366,7 @@ function renderPanel(){
   });
   const aer=document.createElement('div');aer.className='add-ex-row';
   aer.innerHTML=`
-    <input id="new-ex-name" placeholder="Exercise name (e.g. Bench Press)" maxlength="50"/>
+    <div class="ex-name-wrap"><input id="new-ex-name" placeholder="Type to search, e.g. be…" maxlength="50" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ex-suggest"/><div class="ex-suggest" id="ex-suggest" role="listbox"></div></div>
     <input id="new-ex-muscle" placeholder="Muscle group"/>
     <input id="new-ex-reps" type="number" placeholder="Reps" min="1" value="10"/>
     <input id="new-ex-weight" type="number" placeholder="kg" min="0" step="0.5" value="0"/>
@@ -345,6 +374,7 @@ function renderPanel(){
     <button class="btn-add-ex" onclick="addEx()">+</button>
   `;
   table.appendChild(aer);
+  setupExSuggest(aer);
   left.appendChild(table);
   wrap.appendChild(left);
   const right=document.createElement('div');right.className='day-side';
@@ -377,23 +407,128 @@ function renderPanel(){
 }
 
 function addDay(){
-  const n=S.days.length+1;
-  const d=new Date(); // new workout defaults to today; change it with the date picker
-  S.days.push({id:uid(),name:'Day '+n,iso:isoOf(d),date:fmtDate(d),notes:'',exercises:[]});
+  const t=todayISO();
+  const empty=S.days.findIndex(x=>x.iso===t&&!(x.exercises||[]).length);
+  if(empty>=0){S.activeDay=empty;render();return;}
+  const d=new Date(); // a new workout is dated today; pick another date with the date picker for an old one
+  S.days.push({id:uid(),name:'Workout',iso:isoOf(d),date:fmtDate(d),notes:'',exercises:[]});
   S.activeDay=S.days.length-1;render();
 }
 function openRename(idx){renamingDay=idx;document.getElementById('inp-rename').value=S.days[idx].name;openM('m-rename');setTimeout(()=>document.getElementById('inp-rename').focus(),80);}
 function doRename(){const v=document.getElementById('inp-rename').value.trim();if(!v)return;S.days[renamingDay].name=v;closeM('m-rename');render();}
-function openDelDay(idx){delDayId=idx;document.getElementById('del-day-label').textContent='Day '+(idx+1)+' ('+S.days[idx].name+')';openM('m-del-day');}
+function openDelDay(idx){delDayId=idx;document.getElementById('del-day-label').textContent=S.days[idx].name+' ('+(S.days[idx].date||'')+')';openM('m-del-day');}
 function doDelDay(){S.days.splice(delDayId,1);if(S.activeDay>=S.days.length)S.activeDay=Math.max(0,S.days.length-1);closeM('m-del-day');render();}
 function toggleNotes(){const a=document.getElementById('notes-area');a.classList.toggle('open');}
 function day_notes(v){getDay().notes=v;}
+
+// ===== Exercise suggestions: type a few letters (e.g. "be") and pick from the list =====
+const EX_LIB=[
+ ['Bench Press','Chest'],['Incline Bench Press','Chest'],['Decline Bench Press','Chest'],['Close-Grip Bench Press','Triceps'],
+ ['Dumbbell Bench Press','Chest'],['Incline DB Press','Chest'],['Chest Press Machine','Chest'],['Push Ups','Chest'],['Dips','Chest'],
+ ['Cable Fly','Chest'],['Dumbbell Fly','Chest'],['Pec Deck','Chest'],['Cable Crossover','Chest'],
+ ['Deadlift','Back'],['Romanian Deadlift','Hamstrings'],['Sumo Deadlift','Back'],['Trap Bar Deadlift','Back'],
+ ['Pull Ups','Back'],['Chin Ups','Back'],['Lat Pulldown','Back'],['Close-Grip Lat Pulldown','Back'],['Barbell Row','Back'],
+ ['Bent-Over Row','Back'],['Pendlay Row','Back'],['Dumbbell Row','Back'],['Seated Row','Back'],['Cable Row','Back'],['T-Bar Row','Back'],
+ ['Straight-Arm Pulldown','Back'],['Face Pull','Shoulders'],['Back Extension','Lower Back'],['Good Morning','Hamstrings'],
+ ['Overhead Press','Shoulders'],['Military Press','Shoulders'],['Seated Dumbbell Press','Shoulders'],['Arnold Press','Shoulders'],
+ ['Lateral Raise','Shoulders'],['Cable Lateral Raise','Shoulders'],['Front Raise','Shoulders'],['Rear Delt Fly','Shoulders'],
+ ['Reverse Pec Deck','Shoulders'],['Upright Row','Shoulders'],['Shrugs','Traps'],['Dumbbell Shrugs','Traps'],
+ ['Bicep Curl','Biceps'],['Barbell Curl','Biceps'],['EZ-Bar Curl','Biceps'],['Dumbbell Curl','Biceps'],['Hammer Curl','Biceps'],
+ ['Preacher Curl','Biceps'],['Incline Dumbbell Curl','Biceps'],['Concentration Curl','Biceps'],['Cable Curl','Biceps'],['Bayesian Curl','Biceps'],
+ ['Tricep Pushdown','Triceps'],['Rope Pushdown','Triceps'],['Skull Crushers','Triceps'],['Overhead Tricep Extension','Triceps'],
+ ['Tricep Kickback','Triceps'],['Bench Dips','Triceps'],['Diamond Push Ups','Triceps'],
+ ['Wrist Curl','Forearms'],['Reverse Curl','Forearms'],['Farmer\'s Walk','Forearms'],
+ ['Squat','Quads'],['Back Squat','Quads'],['Front Squat','Quads'],['Goblet Squat','Quads'],['Hack Squat','Quads'],
+ ['Bulgarian Split Squat','Quads'],['Split Squat','Quads'],['Lunges','Quads'],['Walking Lunges','Quads'],['Step Ups','Quads'],
+ ['Leg Press','Quads'],['Leg Extension','Quads'],['Sissy Squat','Quads'],
+ ['Leg Curl','Hamstrings'],['Seated Leg Curl','Hamstrings'],['Lying Leg Curl','Hamstrings'],['Nordic Curl','Hamstrings'],
+ ['Hip Thrust','Glutes'],['Glute Bridge','Glutes'],['Cable Kickback','Glutes'],['Hip Abduction','Glutes'],['Hip Adduction','Adductors'],
+ ['Standing Calf Raise','Calves'],['Seated Calf Raise','Calves'],['Calf Press','Calves'],
+ ['Plank','Core'],['Side Plank','Core'],['Crunches','Core'],['Cable Crunch','Core'],['Hanging Leg Raise','Core'],['Leg Raise','Core'],
+ ['Russian Twist','Core'],['Ab Wheel Rollout','Core'],['Mountain Climbers','Core'],['Bicycle Crunch','Core'],
+ ['Running','Cardio'],['Treadmill','Cardio'],['Cycling','Cardio'],['Rowing Machine','Cardio'],['Elliptical','Cardio'],
+ ['Stair Climber','Cardio'],['Jump Rope','Cardio'],['Burpees','Cardio'],['Battle Ropes','Cardio'],['Kettlebell Swing','Full Body'],
+ ['Clean and Press','Full Body'],['Power Clean','Full Body'],['Thrusters','Full Body'],
+];
+// Your own exercises (from every workout you logged), with the last reps/kg you used
+function myExercises(){
+  const m=new Map();
+  S.days.slice().sort((a,b)=>String(a.iso||'').localeCompare(String(b.iso||''))).forEach(d=>(d.exercises||[]).forEach(ex=>{
+    if(!ex.name)return;const last=(ex.sets||[])[ex.sets.length-1]||{};
+    m.set(ex.name.toLowerCase(),{name:ex.name,muscle:ex.muscle||'',reps:last.reps,weight:last.weight});
+  }));
+  return m;
+}
+function exMatch(name,q){
+  const n=name.toLowerCase();
+  if(n.startsWith(q))return 0;                       // "be" -> Bench Press
+  if(n.split(/[\s-]+/).some(w=>w.startsWith(q)))return 1; // "be" -> Incline Bench Press, Bent-Over Row
+  if(q.length>=4&&n.includes(q))return 2;            // longer typing can match inside a word
+  return -1;
+}
+function exHighlight(name,q){
+  const i=name.toLowerCase().indexOf(q);
+  if(i<0)return esc(name);
+  return esc(name.slice(0,i))+'<b>'+esc(name.slice(i,i+q.length))+'</b>'+esc(name.slice(i+q.length));
+}
+function setupExSuggest(root){
+  const inp=root.querySelector('#new-ex-name'),box=root.querySelector('#ex-suggest');
+  const $f=id=>root.querySelector('#'+id);
+  if(!inp||!box)return;
+  let items=[],on=-1;
+  function close(){box.classList.remove('show');inp.setAttribute('aria-expanded','false');on=-1;}
+  function pick(it){
+    inp.value=it.name;
+    const mu=$f('new-ex-muscle');if(mu)mu.value=it.muscle||'';
+    if(it.reps)$f('new-ex-reps').value=it.reps;
+    if(it.weight!==undefined&&it.weight!=='')$f('new-ex-weight').value=it.weight;
+    close();
+    $f('new-ex-reps').focus();
+  }
+  function show(){
+    const q=inp.value.trim().toLowerCase();
+    if(!q){close();return;}
+    const mine=myExercises(),seen=new Set(),list=[];
+    mine.forEach(v=>{const r=exMatch(v.name,q);if(r>=0){list.push({...v,rank:r,mine:true});seen.add(v.name.toLowerCase());}});
+    EX_LIB.forEach(([name,muscle])=>{if(seen.has(name.toLowerCase()))return;const r=exMatch(name,q);if(r>=0)list.push({name,muscle,rank:r,mine:false});});
+    list.sort((a,b)=>(b.mine-a.mine)||(a.rank-b.rank)||a.name.localeCompare(b.name));
+    items=list.slice(0,12);on=items.length?0:-1;
+    if(!items.length){
+      box.innerHTML=`<div class="ex-suggest-empty">No match. Press + to add “${esc(inp.value.trim())}” as a new exercise.</div>`;
+    }else{
+      let html='',head='';
+      items.forEach((it,i)=>{
+        const h=it.mine?'Your exercises':'All exercises';
+        if(h!==head){html+=`<div class="ex-suggest-head">${h}</div>`;head=h;}
+        const extra=it.mine&&it.reps?` · last ${esc(it.reps)}×${esc(it.weight||0)}kg`:'';
+        html+=`<div class="ex-suggest-item${i===on?' on':''}" role="option" data-i="${i}"><span>${exHighlight(it.name,q)}</span><span class="ex-suggest-muscle">${esc(it.muscle||'')}${extra}</span></div>`;
+      });
+      box.innerHTML=html;
+    }
+    const wasOpen=box.classList.contains('show');
+    box.classList.add('show');inp.setAttribute('aria-expanded','true');
+    if(!wasOpen){const r=box.getBoundingClientRect();if(r.bottom>window.innerHeight)window.scrollBy({top:r.bottom-window.innerHeight+16,behavior:'smooth'});}
+  }
+  function mark(){box.querySelectorAll('.ex-suggest-item').forEach(el=>{const a=+el.dataset.i===on;el.classList.toggle('on',a);if(a)el.scrollIntoView({block:'nearest'});});}
+  inp.addEventListener('input',show);
+  inp.addEventListener('focus',()=>{if(inp.value.trim())show();});
+  inp.addEventListener('keydown',e=>{
+    const open=box.classList.contains('show')&&items.length;
+    if(e.key==='ArrowDown'&&open){e.preventDefault();on=(on+1)%items.length;mark();}
+    else if(e.key==='ArrowUp'&&open){e.preventDefault();on=(on-1+items.length)%items.length;mark();}
+    else if(e.key==='Enter'){e.preventDefault();if(open&&on>=0)pick(items[on]);else{close();addEx();}}
+    else if(e.key==='Escape'){close();}
+  });
+  // mousedown so the pick happens before the box loses focus
+  box.addEventListener('mousedown',e=>{const el=e.target.closest('.ex-suggest-item');if(!el)return;e.preventDefault();pick(items[+el.dataset.i]);});
+  inp.addEventListener('blur',()=>setTimeout(close,120));
+}
 function addEx(){
   const name=document.getElementById('new-ex-name').value.trim();if(!name)return;
   const muscle=document.getElementById('new-ex-muscle').value.trim()||'';
   const reps=parseInt(document.getElementById('new-ex-reps').value)||10;
   const weight=parseFloat(document.getElementById('new-ex-weight').value)||0;
-  getDay().exercises.push({name,muscle,sets:[{reps,weight,done:false}]});render();
+  stampToday(getDay());getDay().exercises.push({name,muscle,sets:[{reps,weight,done:false}]});render();
 }
 function delEx(ei){getDay().exercises.splice(ei,1);render();}
 function addSet(ei){
@@ -418,7 +553,7 @@ function loadTemplate(type){
     back:[{name:'Deadlift',muscle:'Back',sets:[{reps:5,weight:120,done:false},{reps:5,weight:120,done:false},{reps:3,weight:130,done:false}]},{name:'Lat Pulldown',muscle:'Back',sets:[{reps:10,weight:60,done:false},{reps:10,weight:60,done:false},{reps:8,weight:65,done:false}]},{name:'Seated Row',muscle:'Back',sets:[{reps:10,weight:55,done:false},{reps:10,weight:55,done:false},{reps:8,weight:60,done:false}]}],
   };
   const names={push:'Push Day',pull:'Pull Day',legs:'Legs Day',chest:'Chest Only',back:'Back Only'};
-  getDay().exercises=templates[type];
+  stampToday(getDay());getDay().exercises=templates[type];
   getDay().name=names[type];
   render();
 }
