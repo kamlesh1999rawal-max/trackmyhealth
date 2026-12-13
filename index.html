@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
+<script src="auth.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>TrackMyHealth – Build Your Best Physique</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
@@ -156,6 +157,7 @@ body.gm-open{overflow:hidden;}
   .g-panel{padding:22px;min-height:0;}
 }
 .nav-cta{white-space:nowrap;}
+@media(max-width:600px){.nav-how#nav-how-btn{display:none;}}
 @media(max-width:520px){.nav-how{padding:8px 12px;font-size:13px;}.nav-cta{padding:9px 14px;font-size:13px;}.nav-logo{font-size:16px;}}
 @media(max-width:430px){.nav-logo{font-size:0;gap:0;}.nav-inner{gap:8px;}}
 @media(prefers-reduced-motion:reduce){.nav-how,.hero-btn2,.g-tab{transition:none;}}
@@ -189,7 +191,7 @@ body{
       <div class="nav-logo-icon">💪</div>
       TrackMyHealth
     </a>
-    <div class="nav-actions"><button class="nav-how" id="nav-how-btn">How it works</button><button class="nav-cta" id="nav-start-btn">Start Free →</button></div>
+    <div class="nav-actions"><button class="nav-how" id="nav-how-btn">How it works</button><button class="nav-how nav-signin" id="nav-signin-btn">Sign In</button><button class="nav-cta" id="nav-start-btn">Start Free →</button></div>
   </div>
 </nav>
 
@@ -361,13 +363,31 @@ function getStore(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function setStore(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
 
 // Open modal on any start button
+// Start buttons: sign in first (like myCV.com), then set up the profile, then the dashboard
+const AUTH=window.TMHAuth;
+function profileName(){let u={};try{u=JSON.parse(getStore('tmh_user')||'{}')||{};}catch(e){}return u.name||'';}
+function openSetup(){
+  const n=document.getElementById('inp-name');if(n&&!n.value&&AUTH&&AUTH.name())n.value=AUTH.name();
+  document.getElementById('modal').classList.add('open');
+}
 ['nav-start-btn','hero-start-btn','cta-start-btn'].forEach(id=>{
   document.getElementById(id)?.addEventListener('click',()=>{
-    let u={};try{u=JSON.parse(getStore('tmh_user')||'{}')||{};}catch(e){}
-    if(u.name) window.location.href='muscle-dashboard.html';
-    else document.getElementById('modal').classList.add('open');
+    if(AUTH&&!AUTH.signedIn()){AUTH.openLogin(AUTH.account()?'signin':'create');return;}
+    if(profileName()) window.location.href='muscle-dashboard.html';
+    else openSetup();
   });
 });
+document.getElementById('nav-signin-btn').addEventListener('click',()=>{
+  if(AUTH&&AUTH.signedIn())AUTH.signOut();else AUTH.openLogin('signin');
+});
+// Signed in: show Dashboard and Sign out instead of Start Free and Sign In
+if(AUTH&&AUTH.signedIn()){
+  document.getElementById('nav-start-btn').textContent='Dashboard →';
+  document.getElementById('nav-signin-btn').textContent='Sign out';
+  const hb=document.getElementById('hero-start-btn');if(hb&&profileName())hb.textContent='📊 Open My Dashboard';
+}
+// Just created an account and no profile yet: open the setup straight away
+if(getStore('tmh_open_setup')){try{localStorage.removeItem('tmh_open_setup');}catch(e){}if(AUTH&&AUTH.signedIn()&&!profileName())openSetup();}
 
 // Goal selection
 document.querySelectorAll('.goal-btn').forEach(btn=>{
