@@ -18,6 +18,17 @@
   function set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
   function readJSON(k) { try { return JSON.parse(get(k) || 'null'); } catch (e) { return null; } }
+  // Can this browser view save anything? (Private windows and some embedded views can't.)
+  var canSave = (function () { try { var t = '__tmh_t'; localStorage.setItem(t, '1'); localStorage.removeItem(t); return true; } catch (e) { return false; } })();
+  // If saving is blocked, give the pages a temporary memory so they still work (nothing is kept after closing)
+  if (!canSave) {
+    var mem = {};
+    var store = { getItem: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+      setItem: function (k, v) { mem[k] = String(v); }, removeItem: function (k) { delete mem[k]; },
+      clear: function () { mem = {}; }, key: function (i) { return Object.keys(mem)[i] || null; },
+      get length() { return Object.keys(mem).length; } };
+    try { Object.defineProperty(window, 'localStorage', { value: store, configurable: true }); } catch (e) {}
+  }
 
   // Which page is this? (in the one-file preview the page name is given to us)
   var page = (window.__tmhPage || location.pathname.split('/').pop() || 'index.html').toLowerCase();
@@ -63,6 +74,7 @@
     signedIn: function () { var a = readJSON(ACC), s = readJSON(SES); return !!(a && s && s.email === a.email); },
     name: function () { var a = readJSON(ACC); return a ? a.name : ''; },
     savedData: savedData,
+    canSave: canSave,
     // Create the account for this device. Existing training data stays as it is.
     create: function (name, email, password) {
       var existing = readJSON(ACC);
@@ -112,7 +124,7 @@
   window.TMHAuth = Auth;
 
   // ---------- Protect the app pages ----------
-  if (OPEN.indexOf(page) < 0 && !Auth.signedIn()) {
+  if (canSave && OPEN.indexOf(page) < 0 && !Auth.signedIn()) {
     set(NEXT, page);
     set(TAB, Auth.account() ? 'signin' : 'create');
     if (window.parent && window.parent !== window && window.parent.__tmhGo) { window.parent.__tmhGo('login.html'); }

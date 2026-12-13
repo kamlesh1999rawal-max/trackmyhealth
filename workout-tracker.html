@@ -244,7 +244,7 @@ function load(){
     ]},
   ]};
 }
-function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function saveAll(){save();const b=document.querySelector('.btn-accent');b.textContent='✅ Saved!';setTimeout(()=>b.textContent='💾 Save All',1500);}
 
 let S=load(), renamingDay=null, delDayId=null;
