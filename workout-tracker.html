@@ -36,13 +36,13 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 .btn-accent{background:var(--accent);color:#fff;}
 .btn-accent:hover{filter:brightness(1.1);}
 .day-tabs{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;}
-.day-tab{width:72px;padding:12px 0;background:var(--card);border:1px solid var(--border);border-radius:10px;text-align:center;cursor:pointer;transition:all .2s;}
+.day-tab{min-width:80px;padding:10px 8px;background:var(--card);border:1px solid var(--border);border-radius:10px;text-align:center;cursor:pointer;transition:all .2s;}
 .day-tab:hover{border-color:var(--accent);}
 .day-tab.active{background:var(--accent);border-color:var(--accent);}
-.day-tab-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--t2);margin-bottom:2px;}
+.day-tab-label{font-size:12px;font-weight:600;color:var(--t2);margin-bottom:3px;white-space:nowrap;}
 .day-tab.active .day-tab-label{color:rgba(255,255,255,.7);}
-.day-tab-num{font-size:22px;font-weight:700;}
-.day-tab-wd{font-size:10px;color:var(--t2);margin-top:2px;}
+.day-tab-num{font-size:17px;font-weight:700;white-space:nowrap;}
+.day-tab-wd{font-size:11px;color:var(--t2);margin-top:3px;}
 .day-tab.active .day-tab-wd{color:rgba(255,255,255,.8);}
 .day-tab-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);margin:4px auto 0;opacity:.6;}
 .day-tab.active .day-tab-dot{background:#fff;}
@@ -297,7 +297,7 @@ function renderTabs(){
     const d=day.iso?fromISO(day.iso):new Date();
     const isT=day.iso===todayISO();
     tab.title=(day.name||'Workout')+' · '+fmtDate(d);
-    tab.innerHTML=`<div class="day-tab-label">${d.toLocaleDateString('en-US',{month:'short'})}</div><div class="day-tab-num">${d.getDate()}</div><div class="day-tab-wd">${isT?'Today':d.toLocaleDateString('en-US',{weekday:'short'})}</div>${(day.exercises||[]).length?'<div class="day-tab-dot"></div>':''}`;
+    tab.innerHTML=`<div class="day-tab-label">${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div><div class="day-tab-num">Day ${i+1}</div><div class="day-tab-wd">${isT?'Today':d.toLocaleDateString('en-US',{weekday:'short'})}</div>${(day.exercises||[]).length?'<div class="day-tab-dot"></div>':''}`;
     tab.onclick=()=>{S.activeDay=i;render();};
     wrap.appendChild(tab);
   });
