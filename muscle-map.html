@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Muscle Map – MuscleTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#09090d;--sidebar:#0c0c12;--card:#14141c;--card2:#1b1b25;
+  --accent:#6c63ff;--green:#10b981;--orange:#f59e0b;--red:#ef4444;--blue:#3b82f6;--gold:#d4af5f;
+  --t1:#e8eeff;--t2:#8a93b8;--border:rgba(212,175,95,0.14);
+  --skin:#23232f;--skin-edge:#30303f;--muscle:#332f55;--muscle-edge:#564d8c;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0;}
+body{color:var(--t1);font-family:'Inter',sans-serif;min-height:100vh;display:flex;
+  background:radial-gradient(1100px 620px at 85% -12%,rgba(124,58,237,.20),transparent 62%),
+    radial-gradient(900px 520px at -12% 108%,rgba(212,175,95,.11),transparent 60%),
+    linear-gradient(180deg,#0b0b11 0%,#08080b 100%);
+  background-color:#09090d;background-attachment:fixed;}
+.sidebar{width:220px;min-height:100vh;background:linear-gradient(180deg,#0e0e15 0%,#0a0a0f 100%);border-right:1px solid rgba(212,175,95,.14);display:flex;flex-direction:column;flex-shrink:0;}
+.sb-brand{display:flex;align-items:center;gap:10px;padding:20px 16px 16px;border-bottom:1px solid var(--border);}
+.sb-brand-icon{width:36px;height:36px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;font-weight:700;}
+.sb-brand-name{font-size:16px;font-weight:700;}
+.sb-user{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border);}
+.sb-avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;}
+.sb-uname{font-size:13px;font-weight:600;}
+.sb-badge{font-size:11px;color:var(--orange);}
+.sb-nav{flex:1;padding:10px 0;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;color:var(--t2);text-decoration:none;font-size:13px;font-weight:500;transition:all .2s;border-left:3px solid transparent;}
+.nav-item:hover,.nav-item.active{color:var(--t1);background:rgba(108,99,255,.12);border-left-color:var(--accent);}
+.nav-icon{font-size:15px;width:18px;text-align:center;}
+.main{flex:1;padding:28px;overflow-x:hidden;}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px;}
+.topbar-title{font-size:28px;font-weight:700;letter-spacing:-.5px;}
+.topbar-sub{color:var(--t2);font-size:14px;margin-top:4px;max-width:620px;line-height:1.5;}
+.btn-link{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;background:var(--accent);color:#fff;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;min-height:44px;}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px;align-items:start;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.35);}
+.map-card{padding:20px 18px 16px;}
+.bodies{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.body-col{text-align:center;}
+.body-label{font-size:12px;font-weight:600;color:var(--t2);margin-bottom:6px;}
+.body-svg{width:100%;max-width:240px;height:auto;display:block;margin:0 auto;}
+.base{fill:var(--skin);stroke:none;}
+.mu{fill:var(--muscle);stroke:var(--muscle-edge);stroke-width:1;cursor:pointer;transition:fill .15s,stroke .15s;outline:none;}
+.mu:hover,.mu.hov{fill:#4a3f86;stroke:#8b7cf6;}
+.mu.sel{fill:url(#selGrad);stroke:#f3d48a;stroke-width:1.4;}
+.mu:focus-visible{stroke:#f3d48a;stroke-width:2;}
+.detail-line{stroke:rgba(255,255,255,.07);stroke-width:1;fill:none;pointer-events:none;}
+.hint{font-size:12px;color:var(--t2);text-align:center;margin-top:10px;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;justify-content:center;}
+.chip{background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--t2);border-radius:20px;padding:7px 12px;font:500 13px 'Inter',sans-serif;cursor:pointer;min-height:36px;}
+.chip:hover{color:var(--t1);border-color:rgba(139,124,246,.5);}
+.chip.on{background:rgba(212,175,95,.12);border-color:rgba(212,175,95,.5);color:#f3d48a;}
+.chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+
+.info{padding:24px;position:sticky;top:20px;}
+.info-empty{text-align:center;padding:40px 12px;color:var(--t2);}
+.info-empty .big{font-size:42px;margin-bottom:10px;}
+.info-empty h3{color:var(--t1);font-size:18px;margin-bottom:6px;}
+.back-map{display:none;background:transparent;border:1px solid var(--border);color:var(--t2);border-radius:9px;padding:8px 12px;font:600 13px 'Inter',sans-serif;cursor:pointer;margin-bottom:14px;min-height:40px;}
+@media(max-width:1000px){.back-map{display:inline-flex;}}
+.m-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+.m-name{font-size:26px;font-weight:800;letter-spacing:-.5px;}
+.m-view{font-size:12px;color:var(--t2);background:rgba(255,255,255,.05);border-radius:20px;padding:4px 10px;}
+.m-latin{font-size:13px;color:var(--t2);margin-bottom:14px;}
+.m-does{font-size:15px;line-height:1.6;color:var(--t1);margin-bottom:14px;}
+.m-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px;}
+.fact{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:10px 12px;}
+.fact-l{font-size:11px;color:var(--t2);margin-bottom:3px;}
+.fact-v{font-size:13px;font-weight:600;line-height:1.4;}
+.ex-title{font-size:15px;font-weight:700;margin-bottom:10px;}
+.ex{border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px;background:rgba(255,255,255,.02);}
+.ex-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.ex-name{font-size:15px;font-weight:700;}
+.ex-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;background:rgba(255,255,255,.06);color:var(--t2);}
+.tag.lv-Beginner{color:#34d399;background:rgba(16,185,129,.12);}
+.tag.lv-Intermediate{color:#fbbf24;background:rgba(245,158,11,.12);}
+.tag.lv-Advanced{color:#f87171;background:rgba(239,68,68,.12);}
+.ex-how{font-size:14px;line-height:1.6;color:#cfd5ee;margin-top:10px;}
+.ex-tip{font-size:13px;line-height:1.5;color:var(--t2);margin-top:6px;}
+.ex-tip b{color:#f3d48a;font-weight:600;}
+.ex-add{flex:none;background:rgba(108,99,255,.15);border:1px solid rgba(108,99,255,.4);color:#c4b5fd;border-radius:9px;padding:8px 12px;font:600 12px 'Inter',sans-serif;cursor:pointer;min-height:40px;white-space:nowrap;}
+.ex-add:hover{background:rgba(108,99,255,.28);}
+.ex-add.done{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.45);color:#34d399;}
+.ex-add:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+.note{font-size:12px;color:var(--t2);margin-top:12px;line-height:1.5;}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:#1f1f35;color:#fff;border:1px solid #7c3aed;padding:11px 16px;border-radius:10px;font-size:14px;z-index:999;transition:all .25s;pointer-events:none;max-width:90vw;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
+.toast a{color:#f3d48a;margin-left:8px;}
+@media(max-width:1000px){.layout{grid-template-columns:1fr;}.info{position:static;}}
+@media(max-width:700px){.sidebar{display:none;}.main{padding:16px;}.topbar-title{font-size:24px;}.info{padding:18px;}.m-name{font-size:22px;}}
+@media(max-width:420px){.m-facts{grid-template-columns:1fr;}.ex-top{flex-direction:column;}.ex-add{width:100%;}}
+@media(prefers-reduced-motion:reduce){.mu,.toast,.nav-item{transition:none;}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sb-brand"><div class="sb-brand-icon">M</div><div class="sb-brand-name">MuscleTrack</div></div>
+  <div class="sb-user">
+    <div class="sb-avatar" id="sb-av">KR</div>
+    <div><div class="sb-uname" id="sb-name">Kamlesh Rawal</div><div class="sb-badge">⭐ Muscle Builder</div></div>
+  </div>
+  <nav class="sb-nav">
+    <a class="nav-item" href="muscle-dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+    <a class="nav-item" href="workout-tracker.html"><span class="nav-icon">🏋️</span> Workout Tracker</a>
+    <a class="nav-item" href="nutrition-tracker.html"><span class="nav-icon">🥗</span> Nutrition Tracker</a>
+    <a class="nav-item" href="body-measurements.html"><span class="nav-icon">📏</span> Body Measurements</a>
+    <a class="nav-item" href="progress-photos.html"><span class="nav-icon">📸</span> Progress Photos</a>
+    <a class="nav-item" href="strength-progress.html"><span class="nav-icon">📈</span> Strength Progress</a>
+    <a class="nav-item active" href="muscle-map.html"><span class="nav-icon">🧍</span> Muscle Map</a>
+    <a class="nav-item" href="recovery-tracker.html"><span class="nav-icon">🔄</span> Recovery Tracker</a>
+    <a class="nav-item" href="goals.html"><span class="nav-icon">🎯</span> Goals</a>
+    <a class="nav-item" href="calendar.html"><span class="nav-icon">📅</span> Calendar</a>
+    <a class="nav-item" href="settings.html"><span class="nav-icon">⚙️</span> Settings</a>
+  </nav>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Muscle Map</div>
+      <div class="topbar-sub">Tap any muscle on the body to see what it does and the best exercises to train it, with how to do each one.</div>
+    </div>
+    <a class="btn-link" href="workout-tracker.html">🏋️ Go to Workout Tracker</a>
+  </div>
+
+  <div class="layout">
+    <section class="card map-card" aria-label="Body map">
+      <div class="bodies">
+        <div class="body-col"><div class="body-label">Front</div><svg class="body-svg" id="svg-front" viewBox="0 6 200 370" role="group" aria-label="Front of body"></svg></div>
+        <div class="body-col"><div class="body-label">Back</div><svg class="body-svg" id="svg-back" viewBox="0 6 200 370" role="group" aria-label="Back of body"></svg></div>
+      </div>
+      <div class="hint">Tap a muscle, or pick one below</div>
+      <div class="chips" id="chips"></div>
+    </section>
+
+    <section class="card info" id="info" aria-live="polite">
+      <div class="info-empty">
+        <div class="big">👆</div>
+        <h3>Pick a muscle</h3>
+        <p>Tap a muscle on the front or back of the body to see exercises for it.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- Body drawing (viewBox 200 x 440, centre x = 100) ----------
+   Left-side shapes are written once and mirrored for the right side. */
+const SKIN={
+  front:[
+    '<ellipse cx="100" cy="32" rx="17" ry="21"/>',
+    '<path d="M91 50 L109 50 L111 64 L89 64 Z"/>',
+    '<path d="M72 168 L128 168 L127 186 Q114 192 100 198 Q86 192 73 186 Z"/>',
+  ],
+  back:[
+    '<ellipse cx="100" cy="32" rx="17" ry="21"/>',
+    '<path d="M91 50 L109 50 L111 64 L89 64 Z"/>',
+  ],
+  silhouette:[ // body outline under the muscles, drawn on both sides of both views
+    '<path d="M100 56 L88 57 L67 67 Q50 71 45 88 L45 106 L71 112 L71 170 L73 188 L100 200 Z"/>', // torso half
+    '<path d="M46 100 Q41 122 43 142 L61 145 Q67 124 65 104 Z"/>',   // upper arm
+    '<path d="M43 140 Q35 164 32 187 L47 191 Q57 168 61 145 Z"/>',   // forearm
+    '<path d="M72 182 Q67 222 75 266 L97 266 Q101 230 100 196 Z"/>', // thigh
+    '<path d="M75 270 Q71 310 75 346 L95 346 Q99 310 97 270 Z"/>',   // lower leg
+  ],
+  mirrored:[ // both views, drawn on both sides
+    '<ellipse cx="38" cy="198" rx="8" ry="12"/>',                 // hand
+    '<ellipse cx="86" cy="272" rx="10" ry="9"/>',                 // knee
+    '<path d="M76 346 Q86 352 94 346 L96 360 Q86 368 72 362 Z"/>', // ankle + foot
+  ]
+};
+// Muscle shapes. m = muscle id, mirror = draw on both sides.
+const SHAPES={
+  front:[
+    {m:'traps',mirror:true,d:'M90 58 Q80 63 68 68 L74 73 Q86 69 94 66 Z'},
+    {m:'shoulders',mirror:true,d:'M67 69 Q52 70 47 86 Q46 98 51 106 Q60 96 70 87 Q75 78 73 73 Z'},
+    {m:'chest',mirror:true,d:'M75 74 Q88 70 99 72 L99 104 Q86 111 73 105 Q65 99 71 87 Z'},
+    {m:'biceps',mirror:true,d:'M51 108 Q45 122 45 136 Q49 143 56 141 Q62 128 63 112 Q60 104 54 104 Z'},
+    {m:'forearms',mirror:true,d:'M45 145 Q39 162 36 184 Q39 188 46 187 Q54 168 58 149 Q54 141 48 143 Z'},
+    {m:'abs',mirror:false,d:'M88 108 L112 108 L113 166 Q100 174 87 166 Z'},
+    {m:'obliques',mirror:true,d:'M73 108 Q80 111 86 110 L86 166 Q79 164 75 155 Q71 133 73 108 Z'},
+    {m:'quads',mirror:true,d:'M74 186 Q86 190 96 197 Q96 224 93 260 Q85 266 78 261 Q69 222 74 186 Z'},
+    {m:'adductors',mirror:true,d:'M97 199 Q99 208 99 220 Q97 236 94 246 Q96 222 97 199 Z'},
+    {m:'calves',mirror:true,d:'M78 283 Q75 310 79 338 Q85 344 91 338 Q95 310 93 283 Q86 278 78 283 Z'},
+  ],
+  back:[
+    {m:'traps',mirror:false,d:'M100 52 L113 60 Q125 65 132 72 L115 84 L100 120 L85 84 L68 72 Q75 65 87 60 Z'},
+    {m:'reardelts',mirror:true,d:'M67 71 Q53 73 47 88 Q47 100 51 106 Q60 96 70 87 Q74 79 72 74 Z'},
+    {m:'triceps',mirror:true,d:'M51 108 Q45 123 47 139 Q53 144 58 140 Q63 124 62 110 Q58 104 53 105 Z'},
+    {m:'forearms',mirror:true,d:'M45 145 Q39 162 36 184 Q39 188 46 187 Q54 168 58 149 Q54 141 48 143 Z'},
+    {m:'lats',mirror:true,d:'M72 88 L84 87 L98 122 Q93 146 85 158 Q77 148 73 128 Q69 106 72 88 Z'},
+    {m:'lowerback',mirror:false,d:'M87 146 Q100 152 113 146 L114 172 L86 172 Z'},
+    {m:'glutes',mirror:true,d:'M74 176 Q86 172 99 177 L99 207 Q88 215 76 207 Q70 192 74 176 Z'},
+    {m:'hamstrings',mirror:true,d:'M76 211 Q88 217 97 213 Q96 240 93 261 Q85 267 78 261 Q72 236 76 211 Z'},
+    {m:'calves',mirror:true,d:'M78 282 Q71 300 75 326 Q84 336 91 326 Q97 300 93 282 Q86 277 78 282 Z'},
+  ]
+};
+// Decorative lines (ab segments, centre lines)
+const LINES={
+  front:'<path class="detail-line" d="M100 108 L100 170 M88 126 L112 126 M88 145 L112 145"/>',
+  back:'<path class="detail-line" d="M100 120 L100 146"/>'
+};
+
+/* ---------- Muscle guide ---------- */
+const M={
+  chest:{name:'Chest',latin:'Pectoralis major & minor',view:'Front',
+    does:'Pushes your arms forward and brings them across your body: pushing a door, a bench press or a push-up.',
+    freq:'2× per week',sets:'10–20 hard sets / week',
+    ex:[
+      {n:'Bench Press',eq:'Barbell',lv:'Intermediate',how:'Lie on a flat bench, eyes under the bar. Lower the bar slowly to your mid-chest, then press it back up until your arms are straight.',tip:'Squeeze your shoulder blades together and keep your feet flat. <b>3–4 sets × 6–10 reps.</b>'},
+      {n:'Incline DB Press',eq:'Dumbbells',lv:'Beginner',how:'Set the bench to about 30°. Press the dumbbells up over your upper chest, then lower them to the sides of your chest.',tip:'Targets the upper chest. Keep elbows about 45° from your body. <b>3 sets × 8–12.</b>'},
+      {n:'Push Ups',eq:'Bodyweight',lv:'Beginner',how:'Hands a little wider than shoulders, body in a straight line. Lower your chest to the floor and push back up.',tip:'Too hard? Put your hands on a bench. Too easy? Add a pause at the bottom. <b>3 sets × as many as you can.</b>'},
+      {n:'Cable Fly',eq:'Cable machine',lv:'Beginner',how:'Stand between the cables, slight bend in the elbows. Bring your hands together in front of your chest in a wide hugging arc.',tip:'Keep the elbow angle fixed; feel the stretch, then squeeze. <b>3 sets × 12–15.</b>'},
+      {n:'Dips',eq:'Dip bars',lv:'Intermediate',how:'Support yourself on the bars, lean your body forward and lower until your shoulders are just below your elbows, then push up.',tip:'Leaning forward works the chest more; staying upright works the triceps more. <b>3 sets × 8–12.</b>'},
+    ]},
+  shoulders:{name:'Shoulders',latin:'Front & side deltoids',view:'Front',
+    does:'Lifts your arms forward and out to the side, and presses weight overhead. The side delts give your shoulders their width.',
+    freq:'2–3× per week',sets:'10–20 sets / week',
+    ex:[
+      {n:'Overhead Press',eq:'Barbell',lv:'Intermediate',how:'Stand with the bar at your collarbone. Brace your stomach and press the bar straight up overhead, moving your head back slightly as it passes.',tip:'Squeeze your glutes so your lower back doesn\'t arch. <b>3–4 sets × 6–10.</b>'},
+      {n:'Lateral Raise',eq:'Dumbbells',lv:'Beginner',how:'Hold dumbbells at your sides. Raise them out to the side until your arms are level with your shoulders, then lower slowly.',tip:'Use light weights and lead with your elbows, not your hands. <b>3–4 sets × 12–20.</b>'},
+      {n:'Arnold Press',eq:'Dumbbells',lv:'Intermediate',how:'Start with dumbbells in front of your face, palms facing you. Rotate your palms forward as you press up overhead.',tip:'Works the front and side delts together. <b>3 sets × 8–12.</b>'},
+      {n:'Front Raise',eq:'Dumbbells or plate',lv:'Beginner',how:'Raise the weight straight in front of you to shoulder height, then lower slowly.',tip:'Pressing already trains the front delts, so 2–3 sets are enough. <b>2–3 sets × 10–15.</b>'},
+    ]},
+  reardelts:{name:'Rear Shoulders',latin:'Posterior deltoids',view:'Back',
+    does:'Pulls your arms backward. Strong rear delts balance your posture and keep your shoulders healthy.',
+    freq:'2–3× per week',sets:'8–16 sets / week',
+    ex:[
+      {n:'Face Pull',eq:'Cable + rope',lv:'Beginner',how:'Set the rope at face height. Pull it towards your forehead, splitting the rope and pulling your hands past your ears.',tip:'Great for posture. Squeeze at the end. <b>3 sets × 12–20.</b>'},
+      {n:'Rear Delt Fly',eq:'Dumbbells',lv:'Beginner',how:'Hinge forward with a flat back. With slightly bent arms, raise the dumbbells out to the sides until level with your body.',tip:'Go light and avoid swinging. <b>3 sets × 12–20.</b>'},
+      {n:'Reverse Pec Deck',eq:'Machine',lv:'Beginner',how:'Face the pec-deck machine. Holding the handles, open your arms out and back in a wide arc.',tip:'Keep your chest against the pad. <b>3 sets × 12–15.</b>'},
+    ]},
+  traps:{name:'Traps',latin:'Trapezius',view:'Front & back',
+    does:'Shrugs your shoulders up, pulls your shoulder blades together and supports your neck. Big part of the upper back.',
+    freq:'2× per week',sets:'8–16 sets / week',
+    ex:[
+      {n:'Shrugs',eq:'Barbell',lv:'Beginner',how:'Hold the bar at arm\'s length. Lift your shoulders straight up towards your ears, pause, then lower.',tip:'Don\'t roll your shoulders, just straight up and down. <b>3 sets × 10–15.</b>'},
+      {n:'Dumbbell Shrugs',eq:'Dumbbells',lv:'Beginner',how:'Same as barbell shrugs with a dumbbell in each hand at your sides.',tip:'Hold the top for 1–2 seconds. <b>3 sets × 12–15.</b>'},
+      {n:'Farmer\'s Walk',eq:'Dumbbells or kettlebells',lv:'Beginner',how:'Pick up heavy weights, stand tall and walk with short, quick steps.',tip:'Also builds grip and core. <b>3 walks × 30–40 m.</b>'},
+      {n:'Face Pull',eq:'Cable + rope',lv:'Beginner',how:'Pull the rope towards your face, splitting your hands apart and squeezing your shoulder blades together.',tip:'Trains the middle and lower traps too. <b>3 sets × 12–20.</b>'},
+    ]},
+  biceps:{name:'Biceps',latin:'Biceps brachii & brachialis',view:'Front',
+    does:'Bends your elbow and turns your palm up. Helps with every pulling exercise.',
+    freq:'2× per week',sets:'8–16 sets / week',
+    ex:[
+      {n:'Barbell Curl',eq:'Barbell or EZ-bar',lv:'Beginner',how:'Stand tall, elbows at your sides. Curl the bar up to your shoulders, then lower it slowly.',tip:'No swinging: if you have to lean back, it\'s too heavy. <b>3 sets × 8–12.</b>'},
+      {n:'Hammer Curl',eq:'Dumbbells',lv:'Beginner',how:'Curl the dumbbells with your palms facing each other (like holding a hammer).',tip:'Builds the brachialis and forearms for thicker arms. <b>3 sets × 10–12.</b>'},
+      {n:'Incline Dumbbell Curl',eq:'Dumbbells + bench',lv:'Intermediate',how:'Sit back on a bench set to about 45°, arms hanging straight down, and curl the dumbbells up.',tip:'The stretch at the bottom makes this one very effective. <b>3 sets × 10–12.</b>'},
+      {n:'Preacher Curl',eq:'EZ-bar or machine',lv:'Beginner',how:'Rest your upper arms on the preacher pad and curl the weight up, then lower until your arms are almost straight.',tip:'Stops cheating, so every rep hits the biceps. <b>3 sets × 10–12.</b>'},
+      {n:'Chin Ups',eq:'Pull-up bar',lv:'Intermediate',how:'Hang with palms facing you, shoulder-width. Pull yourself up until your chin is over the bar.',tip:'A back exercise that also works the biceps hard. <b>3 sets × as many as you can.</b>'},
+    ]},
+  triceps:{name:'Triceps',latin:'Triceps brachii',view:'Back',
+    does:'Straightens your elbow. About two-thirds of your upper arm size and key for pressing.',
+    freq:'2× per week',sets:'8–16 sets / week',
+    ex:[
+      {n:'Tricep Pushdown',eq:'Cable',lv:'Beginner',how:'Elbows pinned to your sides, push the bar or rope down until your arms are straight, then let it come up slowly.',tip:'With a rope, spread your hands apart at the bottom. <b>3 sets × 10–15.</b>'},
+      {n:'Skull Crushers',eq:'EZ-bar',lv:'Intermediate',how:'Lie on a bench holding the bar above your chest. Bend only your elbows to lower it towards your forehead, then extend.',tip:'Keep your upper arms still. <b>3 sets × 8–12.</b>'},
+      {n:'Overhead Tricep Extension',eq:'Dumbbell or cable',lv:'Beginner',how:'Hold a weight overhead with both hands. Lower it behind your head by bending your elbows, then extend back up.',tip:'Trains the long head of the triceps in a stretch. <b>3 sets × 10–12.</b>'},
+      {n:'Close-Grip Bench Press',eq:'Barbell',lv:'Intermediate',how:'Bench press with hands about shoulder-width apart and elbows close to your body.',tip:'The heaviest triceps exercise. <b>3 sets × 6–10.</b>'},
+      {n:'Dips',eq:'Dip bars',lv:'Intermediate',how:'Keep your body upright and lower until your elbows are at about 90°, then press back up.',tip:'Staying upright puts more work on the triceps. <b>3 sets × 8–12.</b>'},
+    ]},
+  forearms:{name:'Forearms',latin:'Wrist flexors & extensors',view:'Front & back',
+    does:'Controls your grip and wrists. A strong grip helps you hold heavier deadlifts, rows and pull-ups.',
+    freq:'2–3× per week',sets:'6–12 sets / week',
+    ex:[
+      {n:'Wrist Curl',eq:'Dumbbells or barbell',lv:'Beginner',how:'Rest your forearms on your thighs, palms up. Curl the weight up using only your wrists.',tip:'Small movement, high reps. <b>3 sets × 15–20.</b>'},
+      {n:'Reverse Curl',eq:'EZ-bar',lv:'Beginner',how:'Curl the bar with your palms facing down.',tip:'Works the top of the forearm and the brachialis. <b>3 sets × 10–15.</b>'},
+      {n:'Farmer\'s Walk',eq:'Dumbbells or kettlebells',lv:'Beginner',how:'Carry heavy weights at your sides and walk with good posture.',tip:'Best all-round grip builder. <b>3 walks × 30–40 m.</b>'},
+      {n:'Hammer Curl',eq:'Dumbbells',lv:'Beginner',how:'Curl with palms facing each other.',tip:'Hits the forearm muscle near the elbow. <b>3 sets × 10–12.</b>'},
+    ]},
+  abs:{name:'Abs',latin:'Rectus abdominis',view:'Front',
+    does:'Bends your spine forward and keeps your core tight under heavy weights. The "six-pack" muscle.',
+    freq:'2–4× per week',sets:'6–12 sets / week',
+    ex:[
+      {n:'Cable Crunch',eq:'Cable + rope',lv:'Beginner',how:'Kneel facing the cable, rope by your head. Curl your chest down towards your knees, rounding your back.',tip:'Move from your stomach, not your hips. <b>3 sets × 12–15.</b>'},
+      {n:'Hanging Leg Raise',eq:'Pull-up bar',lv:'Intermediate',how:'Hang from the bar and raise your legs, curling your hips up towards your chest.',tip:'Bend your knees to make it easier. No swinging. <b>3 sets × 8–15.</b>'},
+      {n:'Plank',eq:'Bodyweight',lv:'Beginner',how:'Hold a push-up position on your forearms with a straight body. Squeeze your glutes and stomach.',tip:'Quality over time: stop when your hips sag. <b>3 × 30–60 s.</b>'},
+      {n:'Ab Wheel Rollout',eq:'Ab wheel',lv:'Advanced',how:'Kneel holding the wheel. Roll forward as far as you can with a flat back, then pull back using your abs.',tip:'Start with short rollouts. <b>3 sets × 6–12.</b>'},
+    ]},
+  obliques:{name:'Obliques',latin:'External & internal obliques',view:'Front',
+    does:'Twists and bends your body to the side, and stops your torso from twisting when you lift.',
+    freq:'2–3× per week',sets:'4–10 sets / week',
+    ex:[
+      {n:'Side Plank',eq:'Bodyweight',lv:'Beginner',how:'Lie on your side, prop yourself up on one forearm and lift your hips so your body is straight.',tip:'Do both sides. <b>3 × 20–45 s each side.</b>'},
+      {n:'Russian Twist',eq:'Bodyweight or plate',lv:'Beginner',how:'Sit leaning back slightly, feet up or on the floor. Rotate your shoulders to touch the floor beside each hip.',tip:'Turn your chest, not just your arms. <b>3 sets × 20 total.</b>'},
+      {n:'Bicycle Crunch',eq:'Bodyweight',lv:'Beginner',how:'Lying on your back, bring one elbow towards the opposite knee while straightening the other leg, then switch.',tip:'Go slow and controlled. <b>3 sets × 20 total.</b>'},
+      {n:'Cable Woodchopper',eq:'Cable',lv:'Intermediate',how:'Stand side-on to the cable and pull the handle diagonally across your body, from high to low, turning your torso.',tip:'Pivot your back foot. <b>3 sets × 10–12 each side.</b>'},
+    ]},
+  lats:{name:'Lats',latin:'Latissimus dorsi',view:'Back',
+    does:'Pulls your arms down and back. The biggest back muscle, it gives your upper body the "V" shape.',
+    freq:'2× per week',sets:'10–20 sets / week',
+    ex:[
+      {n:'Pull Ups',eq:'Pull-up bar',lv:'Intermediate',how:'Hang with an overhand grip a bit wider than your shoulders. Pull your chest towards the bar, then lower all the way down.',tip:'Can\'t do one yet? Use a band or the assisted machine. <b>3–4 sets × as many as you can.</b>'},
+      {n:'Lat Pulldown',eq:'Cable machine',lv:'Beginner',how:'Grip the bar wider than shoulders. Pull it down to your upper chest, leading with your elbows, then let it rise slowly.',tip:'Don\'t lean far back. <b>3–4 sets × 8–12.</b>'},
+      {n:'Dumbbell Row',eq:'Dumbbell + bench',lv:'Beginner',how:'One hand and knee on a bench. Pull the dumbbell towards your hip, then lower it to a full stretch.',tip:'Pull to the hip, not the chest, for more lats. <b>3 sets × 8–12 each arm.</b>'},
+      {n:'Barbell Row',eq:'Barbell',lv:'Intermediate',how:'Hinge forward with a flat back. Pull the bar to your lower ribs, then lower it.',tip:'Builds the whole back: lats, rhomboids, rear delts. <b>3–4 sets × 6–10.</b>'},
+      {n:'Straight-Arm Pulldown',eq:'Cable',lv:'Beginner',how:'With straight arms, pull the bar from head height down to your thighs in an arc.',tip:'Isolates the lats with no biceps. <b>3 sets × 12–15.</b>'},
+    ]},
+  lowerback:{name:'Lower Back',latin:'Erector spinae',view:'Back',
+    does:'Keeps your spine straight and helps you stand up from bending over. Protects your back when lifting.',
+    freq:'1–2× per week',sets:'4–10 sets / week',
+    ex:[
+      {n:'Back Extension',eq:'Roman chair',lv:'Beginner',how:'Hips on the pad, lower your upper body down, then raise it until your body is straight.',tip:'Don\'t swing up past straight. <b>3 sets × 10–15.</b>'},
+      {n:'Deadlift',eq:'Barbell',lv:'Advanced',how:'Bar over mid-foot. Grip it, flatten your back, then stand up by pushing the floor away, keeping the bar close to your legs.',tip:'Learn it light first; a rounded back is the main mistake. <b>3 sets × 3–6.</b>'},
+      {n:'Romanian Deadlift',eq:'Barbell or dumbbells',lv:'Intermediate',how:'From standing, push your hips back and slide the bar down your thighs until you feel a stretch, then stand up.',tip:'Slight knee bend, flat back. <b>3 sets × 8–10.</b>'},
+      {n:'Bird Dog',eq:'Bodyweight',lv:'Beginner',how:'On hands and knees, reach one arm forward and the opposite leg back, hold, then switch.',tip:'Good warm-up and back-friendly core work. <b>3 sets × 8 each side.</b>'},
+    ]},
+  glutes:{name:'Glutes',latin:'Gluteus maximus & medius',view:'Back',
+    does:'Pushes your hips forward and moves your legs out to the side. Powers squats, jumps and sprints.',
+    freq:'2× per week',sets:'10–20 sets / week',
+    ex:[
+      {n:'Hip Thrust',eq:'Barbell + bench',lv:'Intermediate',how:'Upper back against a bench, bar over your hips. Drive your hips up until your body is flat, squeeze, then lower.',tip:'Chin tucked, ribs down. Use a pad on the bar. <b>3–4 sets × 8–12.</b>'},
+      {n:'Glute Bridge',eq:'Bodyweight or barbell',lv:'Beginner',how:'Lie on your back, knees bent. Push through your heels to lift your hips, squeeze, then lower.',tip:'Easy version of the hip thrust. <b>3 sets × 12–20.</b>'},
+      {n:'Bulgarian Split Squat',eq:'Dumbbells + bench',lv:'Intermediate',how:'Back foot on a bench, front foot forward. Lower your back knee towards the floor, then push up through the front heel.',tip:'Lean forward slightly for more glutes. <b>3 sets × 8–12 each leg.</b>'},
+      {n:'Romanian Deadlift',eq:'Barbell or dumbbells',lv:'Intermediate',how:'Push your hips back with a flat back until you feel a hamstring stretch, then drive your hips forward to stand.',tip:'Squeeze your glutes hard at the top. <b>3 sets × 8–10.</b>'},
+      {n:'Cable Kickback',eq:'Cable + ankle strap',lv:'Beginner',how:'Facing the machine, kick one leg straight back while keeping your body still.',tip:'Small, controlled movement. <b>3 sets × 12–15 each leg.</b>'},
+    ]},
+  quads:{name:'Quads',latin:'Quadriceps',view:'Front',
+    does:'Straightens your knee. The biggest muscles in your legs, used for squatting, climbing stairs and jumping.',
+    freq:'2× per week',sets:'10–20 sets / week',
+    ex:[
+      {n:'Squat',eq:'Barbell',lv:'Intermediate',how:'Bar on your upper back, feet shoulder-width. Sit down between your heels until your thighs are at least parallel, then stand up.',tip:'Knees follow your toes; keep your chest up. <b>3–4 sets × 5–10.</b>'},
+      {n:'Leg Press',eq:'Machine',lv:'Beginner',how:'Feet shoulder-width on the platform. Lower it until your knees are near your chest, then press it away.',tip:'Don\'t lock your knees at the top. <b>3 sets × 10–15.</b>'},
+      {n:'Leg Extension',eq:'Machine',lv:'Beginner',how:'Sit with the pad on your shins. Straighten your legs, squeeze, then lower slowly.',tip:'Great finisher after squats. <b>3 sets × 12–15.</b>'},
+      {n:'Bulgarian Split Squat',eq:'Dumbbells + bench',lv:'Intermediate',how:'Back foot on a bench, lower straight down until your front thigh is parallel, then stand up.',tip:'Stay upright for more quads. <b>3 sets × 8–12 each leg.</b>'},
+      {n:'Walking Lunges',eq:'Bodyweight or dumbbells',lv:'Beginner',how:'Step forward and lower your back knee towards the floor, then step through into the next lunge.',tip:'Long steps work glutes more; short steps work quads more. <b>3 sets × 10–12 each leg.</b>'},
+    ]},
+  hamstrings:{name:'Hamstrings',latin:'Biceps femoris, semitendinosus, semimembranosus',view:'Back',
+    does:'Bends your knee and helps straighten your hips. Strong hamstrings protect your knees and help you sprint.',
+    freq:'2× per week',sets:'8–16 sets / week',
+    ex:[
+      {n:'Romanian Deadlift',eq:'Barbell or dumbbells',lv:'Intermediate',how:'Soft knees, flat back. Push your hips back and lower the weight down your legs until you feel a strong stretch, then stand.',tip:'The best hamstring builder. <b>3 sets × 8–10.</b>'},
+      {n:'Lying Leg Curl',eq:'Machine',lv:'Beginner',how:'Lie face down with the pad behind your ankles. Curl your heels towards your glutes, then lower slowly.',tip:'Keep your hips pressed into the pad. <b>3 sets × 10–15.</b>'},
+      {n:'Seated Leg Curl',eq:'Machine',lv:'Beginner',how:'Sit with the pad behind your lower legs and curl them down and back.',tip:'Lean your body forward slightly for a better stretch. <b>3 sets × 10–15.</b>'},
+      {n:'Nordic Curl',eq:'Bodyweight (feet held)',lv:'Advanced',how:'Kneel with your ankles held down. Slowly lower your body forward as far as you can, then push back up with your hands.',tip:'Very hard; start with short lowers. Good for injury prevention. <b>3 sets × 3–6.</b>'},
+      {n:'Good Morning',eq:'Barbell',lv:'Intermediate',how:'Bar on your back, bow forward from the hips with a flat back until your body is almost level, then stand up.',tip:'Go light. <b>3 sets × 8–10.</b>'},
+    ]},
+  adductors:{name:'Inner Thighs',latin:'Adductors',view:'Front',
+    does:'Pulls your legs together and stabilises your hips and knees in squats and when changing direction.',
+    freq:'1–2× per week',sets:'4–10 sets / week',
+    ex:[
+      {n:'Hip Adduction',eq:'Machine',lv:'Beginner',how:'Sit with the pads on the inside of your knees and squeeze your legs together, then open slowly.',tip:'Control the way back out. <b>3 sets × 12–15.</b>'},
+      {n:'Sumo Deadlift',eq:'Barbell',lv:'Intermediate',how:'Wide stance, toes out, hands inside your knees. Stand up by pushing your knees out and your hips forward.',tip:'Works adductors, glutes and back. <b>3 sets × 5–8.</b>'},
+      {n:'Goblet Squat',eq:'Dumbbell or kettlebell',lv:'Beginner',how:'Hold a weight at your chest, take a wide stance and squat deep, pushing your knees out.',tip:'Also a great way to learn the squat. <b>3 sets × 10–12.</b>'},
+      {n:'Copenhagen Plank',eq:'Bench',lv:'Advanced',how:'Side plank with your top leg resting on a bench and your bottom leg hanging free.',tip:'Bend the top knee to make it easier. <b>3 × 15–30 s each side.</b>'},
+    ]},
+  calves:{name:'Calves',latin:'Gastrocnemius & soleus',view:'Front & back',
+    does:'Points your foot and lifts your heel. Used in every step, jump and sprint.',
+    freq:'2–4× per week',sets:'8–16 sets / week',
+    ex:[
+      {n:'Standing Calf Raise',eq:'Machine or step',lv:'Beginner',how:'Balls of your feet on a step, heels hanging. Rise as high as you can on your toes, pause, then lower into a deep stretch.',tip:'Pause 1–2 s at the bottom; don\'t bounce. <b>3–4 sets × 10–15.</b>'},
+      {n:'Seated Calf Raise',eq:'Machine',lv:'Beginner',how:'Sit with the pad on your knees and raise your heels as high as possible.',tip:'Bent knees train the soleus, the deeper calf muscle. <b>3 sets × 12–20.</b>'},
+      {n:'Calf Press',eq:'Leg press machine',lv:'Beginner',how:'On the leg press, put only the balls of your feet on the platform and push it away by pointing your toes.',tip:'Full stretch on every rep. <b>3 sets × 12–15.</b>'},
+      {n:'Jump Rope',eq:'Rope',lv:'Beginner',how:'Skip on the balls of your feet with small, quick jumps.',tip:'Builds calf endurance and is good cardio. <b>3 × 1–2 min.</b>'},
+    ]},
+};
+const ORDER=['chest','shoulders','biceps','forearms','abs','obliques','quads','adductors','traps','reardelts','triceps','lats','lowerback','glutes','hamstrings','calves'];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/* ---------- Draw ---------- */
+const MIRROR='transform="translate(200,0) scale(-1,1)"';
+function draw(view){
+  const svg=document.getElementById('svg-'+view);
+  let h=`<defs><linearGradient id="selGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d48a"/><stop offset="1" stop-color="#b8892f"/></linearGradient></defs>`;
+  const both=SKIN.silhouette.join('')+SKIN.mirrored.join('');
+  h+='<g class="base">'+both+`<g ${MIRROR}>`+both+'</g>'+SKIN[view].join('')+'</g>';
+  SHAPES[view].forEach(s=>{
+    const label=esc(M[s.m].name);
+    const one=extra=>`<path class="mu" data-m="${s.m}" d="${s.d}" ${extra} tabindex="0" role="button" aria-label="${label}"><title>${label}</title></path>`;
+    h+=one('');
+    if(s.mirror)h+=one(MIRROR).replace('tabindex="0"','tabindex="-1" aria-hidden="true"');
+  });
+  h+=LINES[view];
+  svg.innerHTML=h;
+}
+draw('front');draw('back');
+document.getElementById('chips').innerHTML=ORDER.map(k=>`<button class="chip" data-m="${k}">${esc(M[k].name)}</button>`).join('');
+
+/* ---------- Select ---------- */
+let current=null;
+function select(k,fromChip){
+  if(!M[k])return;
+  current=k;
+  document.querySelectorAll('.mu').forEach(p=>p.classList.toggle('sel',p.dataset.m===k));
+  document.querySelectorAll('.chip').forEach(c=>{const on=c.dataset.m===k;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);});
+  const m=M[k];
+  document.getElementById('info').innerHTML=`
+    <button class="back-map" id="back-map">↑ Choose another muscle</button>
+    <div class="m-head"><div class="m-name">${esc(m.name)}</div><span class="m-view">${esc(m.view)} view</span></div>
+    <div class="m-latin">${esc(m.latin)}</div>
+    <p class="m-does">${esc(m.does)}</p>
+    <div class="m-facts">
+      <div class="fact"><div class="fact-l">How often</div><div class="fact-v">${esc(m.freq)}</div></div>
+      <div class="fact"><div class="fact-l">Weekly volume</div><div class="fact-v">${esc(m.sets)}</div></div>
+    </div>
+    <div class="ex-title">Recommended exercises</div>
+    ${m.ex.map((e,i)=>`<div class="ex">
+      <div class="ex-top">
+        <div><div class="ex-name">${esc(e.n)}</div>
+          <div class="ex-tags"><span class="tag">${esc(e.eq)}</span><span class="tag lv-${esc(e.lv)}">${esc(e.lv)}</span></div></div>
+        <button class="ex-add" data-i="${i}">+ Add to today</button>
+      </div>
+      <p class="ex-how">${esc(e.how)}</p>
+      <p class="ex-tip">💡 ${e.tip}</p>
+    </div>`).join('')}
+    <p class="note">General guidance for healthy adults. Warm up first, start light, and stop if anything hurts. If you have an injury, check with a doctor or physio.</p>`;
+  try{history.replaceState(null,'','#'+k);}catch(e){}
+  if(window.innerWidth<=1000&&!fromChip)document.getElementById('info').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.querySelectorAll('.body-svg').forEach(svg=>{
+  svg.addEventListener('click',e=>{const p=e.target.closest('.mu');if(p)select(p.dataset.m);});
+  svg.addEventListener('keydown',e=>{const p=e.target.closest('.mu');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(p.dataset.m);}});
+  svg.addEventListener('mouseover',e=>{const p=e.target.closest('.mu');document.querySelectorAll('.mu.hov').forEach(x=>x.classList.remove('hov'));if(p)document.querySelectorAll(`.mu[data-m="${p.dataset.m}"]`).forEach(x=>x.classList.add('hov'));});
+  svg.addEventListener('mouseleave',()=>document.querySelectorAll('.mu.hov').forEach(x=>x.classList.remove('hov')));
+});
+document.getElementById('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)select(c.dataset.m,true);});
+
+/* ---------- Add an exercise to today's workout (Workout Tracker) ---------- */
+const KEY='mt_wt_v5';
+const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmtDate=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+let toastT;
+function toast(html){const t=document.getElementById('toast');t.innerHTML=html;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3800);}
+function addToToday(ex,muscle){
+  let st=null;
+  try{st=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+  if(!st||!Array.isArray(st.days))st={activeDay:0,days:[]};
+  const now=new Date(),t=isoOf(now);
+  let i=st.days.findIndex(d=>d.iso===t);
+  if(i<0){st.days.push({id:Math.random().toString(36).slice(2,8),name:'Workout',iso:t,date:fmtDate(now),notes:'',exercises:[]});i=st.days.length-1;}
+  const day=st.days[i];day.exercises=day.exercises||[];
+  if(day.exercises.some(x=>String(x.name).toLowerCase()===ex.n.toLowerCase())){
+    toast(`${esc(ex.n)} is already in today's workout.<a href="workout-tracker.html">Open →</a>`);return false;}
+  day.exercises.push({name:ex.n,muscle:muscle,sets:[{reps:10,weight:0,done:false},{reps:10,weight:0,done:false},{reps:10,weight:0,done:false}]});
+  st.activeDay=i;
+  try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){toast('Could not save. Your browser is blocking storage.');return false;}
+  toast(`✅ ${esc(ex.n)} added to today's workout.<a href="workout-tracker.html">Open →</a>`);
+  return true;
+}
+document.getElementById('info').addEventListener('click',e=>{
+  if(e.target.closest('#back-map')){document.querySelector('.map-card').scrollIntoView({behavior:'smooth',block:'start'});return;}
+  const b=e.target.closest('.ex-add');if(!b||!current)return;
+  const ex=M[current].ex[+b.dataset.i];
+  if(addToToday(ex,M[current].name)){b.textContent='✓ Added';b.classList.add('done');}
+});
+
+/* ---------- Profile name in sidebar ---------- */
+try{const u=JSON.parse(localStorage.getItem('tmh_user')||localStorage.getItem('muscletrack_user')||'{}')||{};
+  if(u.name){document.getElementById('sb-name').textContent=u.name;document.getElementById('sb-av').textContent=u.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();}}catch(e){}
+
+/* ---------- Open a muscle from the link (#chest) ---------- */
+const start=(location.hash||'').slice(1);
+if(M[start])select(start,true);
+}
+</script>
+</body>
+</html>
