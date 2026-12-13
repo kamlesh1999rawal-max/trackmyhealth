@@ -55,6 +55,8 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:12px 
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .panel h1{font-size:26px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px;}
 .sub{font-size:14.5px;color:var(--t2);margin-bottom:18px;line-height:1.5;}
+.blocked{display:none;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.4);border-radius:12px;padding:14px;margin-bottom:18px;font-size:13.5px;line-height:1.5;color:#fde68a;}
+.blocked.show{display:block;}.blocked p{margin:6px 0 12px;color:#fcd9a0;}
 .saved{display:none;gap:12px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.35);border-radius:12px;padding:12px 14px;margin-bottom:18px;font-size:13.5px;line-height:1.5;color:#d1fae5;}
 .saved.show{display:flex;}.saved b{color:#6ee7b7;}
 .socials{display:grid;gap:8px;}
@@ -129,6 +131,11 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:12px 
         <button class="tab" id="tab-signin" data-tab="signin" role="tab" aria-selected="false">Sign In</button>
       </div>
 
+      <div class="blocked" id="blocked" role="alert">
+        <b>This browser view can't save, so signing in can't work here.</b>
+        <p>This happens in private browsing windows and inside some apps (like the preview next to a chat). Open the website in Safari or Chrome normally to sign in and keep your workouts.</p>
+        <button class="submit" type="button" id="guest">Continue without signing in →</button>
+      </div>
       <div class="saved" id="saved"><span>🔒</span><div id="saved-text"></div></div>
 
       <!-- Create account -->
@@ -218,6 +225,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(
 $('to-reset').addEventListener('click',()=>{show('reset');const a=A.account();if(a)$('r-email').value=$('s-email').value||'';});
 show(A.takeTab()||(location.hash||'').slice(1));
 
+/* Saving blocked here: explain and let people in */
+if(!A.canSave){$('blocked').classList.add('show');$('guest').addEventListener('click',()=>A.go('muscle-dashboard.html'));}
 /* What is already saved on this device: it stays */
 const d=A.savedData();
 if(d.any){
