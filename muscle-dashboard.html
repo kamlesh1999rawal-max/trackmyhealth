@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script src="auth.js"></script>
+<script src="mobile.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MuscleTrack Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
@@ -111,6 +112,8 @@ tr:last-child td{border-bottom:none;}
 .rname{color:var(--t2);}
 .rval{font-weight:600;}
 .empty-msg{color:var(--t3);font-size:0.82rem;text-align:center;padding:1rem 0;}
+@media(max-width:900px){.card div[onclick][style*="cursor:p"]{min-height:44px;display:flex;align-items:center;justify-content:center;}}
+@media(max-width:600px){.topbar-right .top-avatar,.topbar-right a[href="index.html"]{display:none;}}
 @media(max-width:900px){.sidebar{display:none;}.main{margin-left:0;}.stats-row{grid-template-columns:repeat(2,1fr);}.mid-grid,.bot-grid,.data-grid,.widget-grid{grid-template-columns:1fr;}}
 </style>
 <style id="premium-theme">

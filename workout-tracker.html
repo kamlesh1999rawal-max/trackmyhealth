@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <script src="auth.js"></script>
+<script src="mobile.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Workout Tracker – MuscleTrack</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
@@ -141,6 +142,16 @@ body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;min-hei
 .mbtn-ok:hover{filter:brightness(1.1);}
 .mbtn-red{background:var(--red);}
 @media(max-width:900px){.day-side{display:none;}}
+@media(max-width:680px){
+  .topbar{flex-direction:column;align-items:stretch;gap:12px;margin-bottom:16px;}
+  body .topbar>:first-child{flex:none !important;}
+  .topbar-actions{display:flex;gap:8px;width:100%;}
+  .topbar-actions>*{flex:1;justify-content:center;}
+  .day-header{flex-wrap:wrap;gap:10px;padding:14px;}
+  .day-header-left{flex:1 1 100%;min-width:0;}
+  .day-header-right{flex-wrap:wrap;width:100%;}
+  .day-header-left .day-title{font-size:18px;}
+}
 @media(max-width:680px){.sidebar{display:none;}.main{padding:16px;}.ex-table-head{display:none;}.set-row{grid-template-columns:auto 1fr 1fr 1fr auto auto;gap:6px;}.add-ex-row{grid-template-columns:1fr 1fr;}.ex-name-wrap{grid-column:1/-1;}.day-panel{flex-direction:column;}}
 </style>
 <style id="premium-theme">
