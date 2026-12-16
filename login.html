@@ -160,7 +160,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:12px 
             <div class="wrap"><input id="c-conf" type="password" autocomplete="new-password" placeholder="Type the password again"/><button type="button" class="eye" data-for="c-conf">Show</button></div>
           </div>
           <p class="msg" id="create-msg" role="alert"></p>
-          <button class="submit" type="submit">Create Account →</button>
+          <button class="submit" type="button">Create Account →</button>
         </form>
         <p class="switch">Already have an account? <button class="link" data-tab="signin" type="button">Sign in</button></p>
       </section>
@@ -182,7 +182,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:12px 
           </div>
           <div class="row-end"><button class="link" type="button" id="to-reset">Forgot password?</button></div>
           <p class="msg" id="signin-msg" role="alert"></p>
-          <button class="submit" type="submit">Sign In →</button>
+          <button class="submit" type="button">Sign In →</button>
         </form>
         <p class="switch">New here? <button class="link" data-tab="create" type="button">Create an account</button></p>
       </section>
@@ -197,7 +197,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:12px 
             <div class="wrap"><input id="r-pass" type="password" autocomplete="new-password" placeholder="At least 8 characters"/><button type="button" class="eye" data-for="r-pass">Show</button></div>
           </div>
           <p class="msg" id="reset-msg" role="alert"></p>
-          <button class="submit" type="submit">Save new password →</button>
+          <button class="submit" type="button">Save new password →</button>
         </form>
         <p class="switch"><button class="link" data-tab="signin" type="button">← Back to sign in</button></p>
       </section>
@@ -265,7 +265,12 @@ document.querySelectorAll('.social').forEach(b=>b.addEventListener('click',()=>{
   const m=b.closest('.panel').querySelector('.msg');msg(m,b.dataset.provider+' sign-in will work once the website is connected to a server. For now, use your email below.','info');}));
 
 /* Create account */
-$('create-form').addEventListener('submit',e=>{e.preventDefault();const f=e.target,m=$('create-msg');clear(f);
+/* Send a form by button click or Enter key (works even where the browser blocks normal form sending) */
+function onSend(id,fn){const f=$(id);const go=()=>{const b=f.querySelector('.submit');if(b&&b.disabled)return;fn({preventDefault(){},target:f});};
+  f.addEventListener('submit',e=>{e.preventDefault();go();});
+  f.querySelector('.submit').addEventListener('click',go);
+  f.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();go();}});}
+onSend('create-form',e=>{e.preventDefault();const f=e.target,m=$('create-msg');clear(f);
   const n=$('c-name'),em=$('c-email'),p=$('c-pass'),c=$('c-conf');
   if(!n.value.trim())return bad(n,m,'Please enter your name.');
   if(!isEmail(em.value.trim()))return bad(em,m,'Please enter a valid email address, like you@example.com.');
@@ -276,7 +281,7 @@ $('create-form').addEventListener('submit',e=>{e.preventDefault();const f=e.targ
    .catch(err=>{btn.disabled=false;msg(m,err.message);});
 });
 /* Sign in */
-$('signin-form').addEventListener('submit',e=>{e.preventDefault();const f=e.target,m=$('signin-msg');clear(f);
+onSend('signin-form',e=>{e.preventDefault();const f=e.target,m=$('signin-msg');clear(f);
   const em=$('s-email'),p=$('s-pass');
   if(!isEmail(em.value.trim()))return bad(em,m,'Please enter a valid email address, like you@example.com.');
   if(!p.value)return bad(p,m,'Please enter your password.');
@@ -284,7 +289,7 @@ $('signin-form').addEventListener('submit',e=>{e.preventDefault();const f=e.targ
   A.signIn(em.value.trim(),p.value).then(()=>A.afterSignIn()).catch(err=>{btn.disabled=false;bad(p,m,err.message);});
 });
 /* New password */
-$('reset-form').addEventListener('submit',e=>{e.preventDefault();const f=e.target,m=$('reset-msg');clear(f);
+onSend('reset-form',e=>{e.preventDefault();const f=e.target,m=$('reset-msg');clear(f);
   const em=$('r-email'),p=$('r-pass');
   if(!isEmail(em.value.trim()))return bad(em,m,'Please enter a valid email address.');
   if(p.value.length<8)return bad(p,m,'Your new password needs at least 8 characters.');
