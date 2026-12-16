@@ -33,7 +33,7 @@
   // Which page is this? (in the one-file preview the page name is given to us)
   var page = (window.__tmhPage || location.pathname.split('/').pop() || 'index.html').toLowerCase();
   function go(name) {
-    if (window.parent && window.parent !== window && window.parent.__tmhGo) window.parent.__tmhGo(name);
+    if (window.__tmhNav) window.__tmhNav(name); // inside the one-file preview
     else location.href = name;
   }
 
@@ -127,7 +127,7 @@
   if (canSave && OPEN.indexOf(page) < 0 && !Auth.signedIn()) {
     set(NEXT, page);
     set(TAB, Auth.account() ? 'signin' : 'create');
-    if (window.parent && window.parent !== window && window.parent.__tmhGo) { window.parent.__tmhGo('login.html'); }
+    if (window.__tmhNav) { window.__tmhNav('login.html'); }
     else { document.documentElement.style.visibility = 'hidden'; location.replace('login.html'); }
     return;
   }
